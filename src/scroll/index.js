@@ -10,19 +10,19 @@ import { mountains, paintBank, nearGarden } from './banks.js'
 import { birds, water, cascade, wind } from './river.js'
 import { traveler } from './wake.js'
 
-function frameSpace(width, height, state, settings) {
+function frameSpace(width, height, state, settings, world) {
   const ratio = width / height
   const W = clamp(900 * ratio, 658, 2700),
     H = W / ratio
   const skinny = ratio < 0.93,
     z = clamp(W / 1400, 0.78, 1.21)
-  const sunX = W * (skinny ? 0.53 : 0.492)
+  const sunX = W * ((skinny ? 0.53 : 0.492) + ((world.scene?.sunlight ?? 0.5) - 0.5) * 0.42)
   const phase = ((settings.hour - 6) * Math.PI) / 12
   const rise = Math.max(0, Math.min(1, Math.abs(Math.sin(phase))))
   const lake = H * (skinny ? 0.692 : 0.733) - (state.y - 0.6) * H * 0.063
   const sunY = H * (0.267 - rise * 0.09)
   const sunR = skinny ? W * 0.089 : Math.min(H * 0.071, W * 0.082)
-  return { W, H, lake, skinny, z, sunX, sunY, sunR, p: pigment(settings) }
+  return { W, H, lake, skinny, z, sunX, sunY, sunR, p: pigment(settings, world) }
 }
 
 // A handscroll is an open strip. Whole numbered panels are positioned in camera
@@ -190,7 +190,8 @@ function garden(ctx, atlas, g, world, settings, pos, key) {
     )
     const s = z * (1 + (idx % 3) * 0.07)
     const side = clamp(Math.abs(x / W - 0.48) * 1.8)
-    const y = H + (type === 2 ? -H * 0.038 : s * (279 - 214 * side))
+    const rise = type === 0 || type === 3 ? 238 - 221 * side : 279 - 214 * side
+    const y = H + (type === 2 ? -H * 0.038 : s * rise)
     ctx.save()
     ctx.translate(x, y)
     const sign = idx % 2 ? -1 : 1
@@ -201,7 +202,7 @@ function garden(ctx, atlas, g, world, settings, pos, key) {
 }
 function render(ctx, atlas, mirror, world, state, t, settings) {
   const canvas = ctx.canvas
-  const g = frameSpace(canvas.width, canvas.height, state, settings)
+  const g = frameSpace(canvas.width, canvas.height, state, settings, world)
   const { W, H, p, lake } = g,
     pos = state.position,
     key = paperKey(settings)

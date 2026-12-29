@@ -12,6 +12,12 @@ The landscape encodes daily counts from a [public GitHub profile](https://docs.g
 
 A year begins on January 1. An in-progress year stops at the recorded cutoff. Select a month to narrow the calendar using UTC dates. Weeks start on Monday. The first and last week and all streaks are clipped to the selected period, including leap days. Annual and monthly total counts use the same daily records. Only weeks with activity become contribution peaks. An empty year can still have scenery. Missing calendars, unreadable dates and invalid responses raise errors.
 
+## How the landscape follows the calendar
+
+Each peak represents a Monday–Sunday week with activity. Its horizontal position blends the order of active weeks with the average date weighted by daily contributions. A week's base height follows the square root of its total relative to the busiest week. Concentrated days narrow the peaks. Long streaks can add waterfalls. A long gap increases the room for mist.
+
+The composition uses the selected dates and counts plus the case-insensitive username. A monthly scene ignores counts from the other months. A year uses its busiest month for the default scenery, with the earliest month breaking ties. An empty year uses spring. Natural scenery remains visible in quiet periods. Weather and the boat move, and optional repository details can change when fetched again.
+
 ## Repositories, stars and lanterns
 
 GitInk records stars and releases at lookup time, even if you choose an earlier year.
@@ -58,6 +64,8 @@ This is a format example. The numbers above are illustrative. Use unique ISO dat
 网页和通用离线版均不内置作者日历。打开首页或仅指定年份、月份时，不会发起账号查询。提交用户名或打开带 `user` 的分享链接才会读取相应的日历。命令行的 `--demo` 使用独立的历史示例。
 
 年报与月报使用同一份按 UTC 日期排列的日历。月报只统计该月到截止日为止的贡献，跨月的活跃周与连续记录在月初、月末截断，闰日照常计入。切换月份不会重新查询。保存数据时始终保留全年记录，导出的总结图只显示当前选择的时段。
+
+月景只用当月的逐日记录，其他月份增减贡献不会改变这一月的山势。峰的位置由活跃周顺序和按贡献次数加权的日期共同决定。年报取贡献最多的月份为景，若并列则取最早的月份。无贡献的年份默认取春景。相同记录与账号可复现山势。船和天气会动，仓库元数据更新时点缀也可能变化。
 
 - **贡献日历**读取 GitHub 个人主页公开展示的每日贡献次数。贡献包括提交以外的活动。若用户自愿公开匿名的私有活动统计，日历也可能包含这些次数。程序不查询私有仓库详情。
 - **网页查询**将用户名和年份发送到第三方 [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api)，并向 GitHub REST 获取公开仓库信息。跨域请求不携带登录 Cookie 或访问令牌。第三方服务可能缓存一小时。

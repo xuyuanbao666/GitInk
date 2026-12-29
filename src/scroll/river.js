@@ -1,5 +1,6 @@
 import { brushes } from '../art/brush.js'
 import { mix } from '../art/palette.js'
+import { monthWeather } from '../art/weather.js'
 import { drawJunk } from './lake-life.js'
 import { wrap } from './journey.js'
 import { clamp } from '../world.js'
@@ -221,7 +222,7 @@ export function water(ctx, g, p, world, t, pos, low, reflect, atlas, key, settin
     const x = travel + width * j
     if (x < -136 || x > W + 136) continue
     const y = lake + depth * 0.246 + 0.96 * sin(t * 1.64)
-    const kind = j % 2 ? 'sail' : 'fisher'
+    const kind = !!(j % 2) !== !!world.scene?.sail ? 'sail' : 'fisher'
     const { c } = atlas.get(
       kind + key,
       230,
@@ -250,7 +251,8 @@ export function wind(ctx, p, g, settings, t, pos, world, boost) {
   const { W, H, lake } = g
   const { r, rand, dot, line, oval, glow } = brushes(ctx, world.seed ^ 2526)
   const season = settings.season
-  const count = (settings.quality === 'low' ? 51 : 94) * (p.inkWash ? 0.62 : 1)
+  if (p.month) monthWeather(ctx, p, g, settings, t, world, pos)
+  const count = p.month ? 0 : (settings.quality === 'low' ? 51 : 94) * (p.inkWash ? 0.62 : 1)
   const snow = season === 3
   for (let j = 0; j < count; j++) {
     const z = r(0.46, 1.52),

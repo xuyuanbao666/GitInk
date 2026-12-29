@@ -1,4 +1,5 @@
 import { clamp, random, calendarSeal } from '../world.js'
+import { monthWeather } from './weather.js'
 import { brushes } from './brush.js'
 import { periodKey } from '../period.js'
 import { drawJunk } from '../scroll/lake-life.js'
@@ -62,14 +63,21 @@ function crane(b, p, x, y, s, angle, flap) {
   }
   ctx.restore()
 }
-function skiff(b, p, x, y, scale, t) {
+function skiff(b, p, x, y, scale, t, world) {
   const { ctx, line, poly, oval, rect, glow, dot, path } = b
   if (p.inkWash) {
     ctx.save()
     ctx.translate(x, y + 0.88 * Math.sin(t * 1.51))
     ctx.rotate(0.011 * Math.sin(t * 1.44))
-    ctx.scale(0.76 * scale, 0.76 * scale)
-    drawJunk(ctx, { kind: 'fisher', palette: p, season: p.season, seed: 162 })
+    const sail = world.scene?.sail
+    const size = scale * (sail ? 0.583 : 0.76)
+    ctx.scale(size * (world.scene?.wind || 1), size)
+    drawJunk(ctx, {
+      kind: sail ? 'sail' : 'fisher',
+      palette: p,
+      season: p.season,
+      seed: world.cover ? 162 : world.seed,
+    })
     ctx.restore()
     return { x, y }
   }
@@ -211,7 +219,8 @@ function weather(b, p, world, g, settings, t) {
   const { r, rand, ctx, line, glow, dot, oval } = b
   const { W, H, lake } = g
   const season = settings.season
-  const n = season === 3 ? 132 : season === 0 ? 61 : season === 1 ? 40 : 49
+  if (p.month) monthWeather(ctx, p, g, settings, t, world)
+  const n = p.month ? 0 : season === 3 ? 132 : season === 0 ? 61 : season === 1 ? 40 : 49
   for (let j = 0; j < n; j++) {
     let offset = rand() * tau,
       s = r(0.36, 1.35),
@@ -248,7 +257,7 @@ function weather(b, p, world, g, settings, t) {
       if (y < H * 0.265)
         glow(x, y, r * 8, r * 8, '#fff0ba', (0.35 + 0.32 * sin(t * 1.25 + i * 3)) * p.night)
     }
-    for (let i = 0; i < Math.min(world.knownReleases, 21); i++) {
+    for (let i = 0; i < Math.min(world.knownReleases, p.month === 9 ? 6 : 13); i++) {
       let x = (0.23 + 0.75 * rand()) * W + sin(t * 0.26 + i) * 14,
         y = lake - mod((0.5 * rand() + t * 0.007) * H, 0.514 * H)
       let s = rand() * 2 + 1.45
@@ -261,7 +270,7 @@ function weather(b, p, world, g, settings, t) {
 }
 export function animate(ctx, source, world, settings, g, t, opts = {}) {
   const { W, H, lake, sun } = g
-  const p = palette(settings.season, settings.hour, settings.style)
+  const p = palette(settings.season, settings.hour, settings.style, world)
   const b = brushes(ctx, world.seed + 8424),
     { glow, r, rand, line, oval, rect, dot } = b
   ctx.save()
@@ -277,7 +286,7 @@ export function animate(ctx, source, world, settings, g, t, opts = {}) {
     }
   }
   // Thin sheets of mountain mist at different speeds and depths.
-  const quiet = clamp((world.idleDays || 0) / 56)
+  const quiet = world.scene ? world.scene.mist : clamp((world.idleDays || 0) / 56)
   for (let i = 0; i < 21 + Math.round(10 * quiet); i++) {
     const y = lake - H * r(0.05, 0.31),
       width = r(0.055, 0.24) * W
@@ -330,21 +339,35 @@ export function animate(ctx, source, world, settings, g, t, opts = {}) {
     }
     ctx.globalAlpha = 1
   }
-  const shipX = (0.477 + 0.113 * sin(t * 0.067 - 0.48)) * W
+  const scene = world.scene
+  const shipX = scene
+    ? (g.boatX + 0.037 * scene.wind * sin(t * 0.085)) * W
+    : (0.477 + 0.113 * sin(t * 0.067 - 0.48)) * W
   const pos = skiff(
     b,
     p,
     shipX,
-    H * (g.skinny ? 0.731 : 0.778) + sin(t * 1.45) * 0.95,
-    clamp(H / 830, 0.72, 1.33),
+    (g.boatY ?? H * (g.skinny ? 0.731 : 0.778)) + sin(t * 1.45) * 0.95,
+    clamp(H / 830, 0.72, 1.33) * (scene ? (g.skinny ? 0.75 : 0.86) + scene.strength * 0.13 : 1),
     t,
+    world,
   )
   // Birds drift across the valley in a loose, asymmetric V.
-  for (let i = 0; i < 7; i++) {
-    const dx = [0, -54, -105, -163, -188, -89, -148][i],
-      dy = [0, -22, -30, -51, -62, 19, 37][i]
-    let x = mod(W * 0.706 + 25 * t, W + 425) - 48 + dx,
-      y = H * 0.242 + dy + sin(t * 0.67 + i / 4) * 7
+  const flock = scene
+    ? p.night > 0.78
+      ? 0
+      : p.rain
+        ? 2
+        : p.month === 11
+          ? scene.flock + 1
+          : scene.flock
+    : 7
+  for (let i = 0; i < flock; i++) {
+    const dx = [0, -54, -105, -163, -188, -89, -148, -204, -239, -281][i],
+      dy = [0, -22, -30, -51, -62, 19, 37, 56, 71, 81][i]
+    const course = scene?.bank === 1 ? 0.69 : 0.82
+    let x = mod(W * (scene ? course : 0.706) + 25 * t, W + 425) - 48 + dx,
+      y = H * (scene?.birdLine ?? 0.242) + dy * (scene?.wind || 1) + sin(t * 0.67 + i / 4) * 7
     crane(b, p, x, y, i === 0 ? 1.07 : r(0.43, 0.87), -0.083, sin(t * 0.5) * 0.4 + t * 3.4 + i * 0.69)
   }
   weather(b, p, world, g, settings, t)
@@ -368,7 +391,7 @@ export function animate(ctx, source, world, settings, g, t, opts = {}) {
 }
 
 export function inscription(ctx, w, h, world, settings, { title = true, signature = true } = {}) {
-  const p = palette(settings.season, settings.hour, settings.style)
+  const p = palette(settings.season, settings.hour, settings.style, world)
   const ink = p.inkWash ? (p.night > 0.57 ? '#fbf6e9' : '#191d1c') : mix('#102f34', '#fceccd', p.night),
     stamp = '#b83220'
   const size = Math.min(w * 0.063, h * 0.09),

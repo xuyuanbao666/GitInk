@@ -51,3 +51,33 @@ test('ink and mineral editions draw the same calendar, with different pigments',
   assert.notDeepEqual(render('mineral'), original)
   assert.deepEqual(render('ink'), original)
 })
+
+test('brushwork changes without a name or caption when the daily pattern or account changes', () => {
+  const canvas = createCanvas(480, 248)
+  const paint = (login, a, b) => {
+    const world = createWorld(
+      {
+        login,
+        year: 2024,
+        through: '2024-12-31',
+        days: [
+          { date: '2024-07-01', count: a },
+          { date: '2024-07-03', count: b },
+        ],
+      },
+      7,
+    )
+    paintBase(canvas, world, { season: 1, hour: 11, style: 'ink' })
+    return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+  }
+  const original = paint('crane', 3, 11)
+  const changed = (other) => {
+    let affected = 0
+    for (let i = 0; i < other.length; i += 4)
+      if (Math.abs(original[i + 1] - other[i + 1]) > 12) affected++
+    return affected / (other.length / 4)
+  }
+  assert.equal(changed(paint('Crane', 3, 11)), 0)
+  assert(changed(paint('crane', 11, 3)) > 0.04)
+  assert(changed(paint('willow', 3, 11)) > 0.04)
+})

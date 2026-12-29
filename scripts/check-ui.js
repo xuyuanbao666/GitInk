@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { demoProfile } from '../src/data/demo.js'
+import { studies } from '../src/art/impressions.js'
 
 // 2015 and 2026 start on the same weekday. Use a complete past year so the
 // browser test is independent of the runner clock and external services.
@@ -211,7 +212,7 @@ try {
       const embedded = await page.evaluate(() =>
         Object.values(JSON.parse(document.getElementById('brush-library').textContent)),
       )
-      assert.equal(embedded.length, 6)
+      assert.equal(embedded.length, studies.length)
       assert(embedded.every((src) => src.startsWith('data:image/webp;base64,')))
     } else assert(artSheets.has('crags.webp') && artSheets.has('banks.webp'))
     await click('#more')
@@ -226,6 +227,22 @@ try {
     const summaryValues = () => page.locator('#openCalendar b').allTextContents()
     assert.deepEqual(await summaryValues(), ['451', '20', '6'])
     assert.match(await page.textContent('#reviewLine'), /42%/)
+    assert.equal(await page.getAttribute('[data-season="1"]', 'aria-pressed'), 'true')
+    assert.equal(
+      new Set(
+        await page
+          .locator('[data-month]:not([data-month="0"])')
+          .evaluateAll((items) => items.map((el) => el.title.split(' · ').at(-1))),
+      ).size,
+      12,
+    )
+    await click('[data-month="9"]')
+    await page.waitForSelector('#reportShare:enabled')
+    assert(await page.locator('#app.night').count())
+    await click('[data-month="0"]')
+    await page.waitForSelector('#reportShare:enabled')
+    assert.equal(await page.locator('#app.night').count(), 0)
+    assert.deepEqual(await summaryValues(), ['451', '20', '6'])
     await click('#pickAccount')
     assert.equal(await page.inputValue('#editor input'), 'test-visitor')
     assert.equal(await page.inputValue('#editor select'), '2015')
@@ -233,6 +250,11 @@ try {
     await click('[data-month="7"]')
     assert.deepEqual(await summaryValues(), ['188', '3', '3'])
     assert.match(await page.textContent('#reviewLine'), /114/)
+    assert.equal(await page.textContent('#hhmm'), '11:12')
+    await click('#more')
+    await click('[data-do=guide]')
+    assert.match(await page.textContent('#inside'), /荷风|Lotus breeze/)
+    await click('#dismiss')
     assert.equal(await page.getAttribute('[data-season="1"]', 'aria-pressed'), 'true')
     if (!portable) assert.equal(new URL(page.url()).searchParams.get('month'), '7')
     await click('#openCalendar')
@@ -301,7 +323,7 @@ try {
       await click('#dismiss')
     }
     await checkFlight(page, mobile)
-    if (!portable) assert.equal(artSheets.size, 6)
+    if (!portable) assert.equal(artSheets.size, studies.length)
     await click('#more')
     const picker = page.waitForEvent('filechooser')
     await click('[data-do=import]')

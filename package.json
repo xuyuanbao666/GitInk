@@ -1,6 +1,6 @@
 {
   "name": "gitink",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "A year or month of GitHub contributions painted in Chinese ink.",
   "license": "MIT",
   "private": true,

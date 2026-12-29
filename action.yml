@@ -27,13 +27,13 @@ inputs:
     required: false
     default: ink
   season:
-    description: Use spring, summer, autumn or winter. Defaults to the calendar month’s season or spring for a year.
+    description: Use spring, summer, autumn or winter. Defaults to the selected month or the busiest month of the year.
     required: false
     default: ''
   hour:
     description: Local scene hour from 0 through 24, including fractional hours.
     required: false
-    default: '16.8'
+    default: ''
   token:
     description: Optional read token for public repository metadata on GitHub GraphQL.
     required: false
@@ -85,7 +85,8 @@ runs:
       run: |
         set -euo pipefail
         cd -- "${GITINK_RUNTIME:?}"
-        args=("--user=$GITINK_USER" "--style=$GITINK_STYLE" "--hour=$GITINK_HOUR" "--output=$GITINK_OUTPUT")
+        args=("--user=$GITINK_USER" "--style=$GITINK_STYLE" "--output=$GITINK_OUTPUT")
+        if [[ -n "$GITINK_HOUR" ]]; then args+=("--hour=$GITINK_HOUR"); fi
         if [[ -n "$GITINK_MONTH" ]]; then args+=("--month=$GITINK_MONTH"); fi
         if [[ -n "$GITINK_SEASON" ]]; then args+=("--season=$GITINK_SEASON"); fi
         if [[ -n "$GITINK_YEAR" ]]; then args+=("--year=$GITINK_YEAR"); fi

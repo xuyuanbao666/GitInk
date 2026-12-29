@@ -2,7 +2,7 @@ import { layout, paintBase } from './landscape.js'
 import { animate } from './motion.js'
 import { clamp, daylight } from '../world.js'
 import { Ink } from './ink.js'
-import { warmInk, layersForWorker } from './impressions.js'
+import { warmInk, layersForWorker, studiesFor } from './impressions.js'
 
 export function surface(width, height) {
   const c = document.createElement('canvas')
@@ -20,10 +20,10 @@ function failWorker() {
   for (const { fallback } of work.values()) fallback()
   work.clear()
 }
-let sent = ''
+const sent = new Set()
 export async function paint(world, settings, w, h) {
   const ink = settings.style !== 'mineral'
-  if (ink) await warmInk(['crags', 'banks', 'mists', 'groves', 'valleys'])
+  if (ink) await warmInk(studiesFor(world, settings))
   return new Promise((resolve, reject) => {
     const fallback = () => {
       try {
@@ -53,11 +53,11 @@ export async function paint(world, settings, w, h) {
     if (ink) {
       const plates = layersForWorker()
       if (!plates) return fallback()
-      const keys = Object.keys(plates).join(':')
-      if (sent !== keys) {
+      const keys = Object.keys(plates).filter((k) => !sent.has(k))
+      if (keys.length) {
         try {
-          worker.postMessage({ plates })
-          sent = keys
+          worker.postMessage({ plates: Object.fromEntries(keys.map((k) => [k, plates[k]])) })
+          keys.forEach((k) => sent.add(k))
         } catch {
           return fallback()
         }

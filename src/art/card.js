@@ -1,4 +1,5 @@
 import { periodKey } from '../period.js'
+import { viewMonth } from '../scene.js'
 import { daylight, random } from '../world.js'
 
 function mineralMotion(w, h, season, r) {
@@ -25,10 +26,11 @@ function mineralMotion(w, h, season, r) {
   }
 }
 
-function inkMotion(w, h, season, r, night) {
+function inkMotion(w, h, season, r, night, month) {
   const scale = Math.max(0.34, Math.min(w, h) / 640)
-  const winter = season === 3,
-    summer = season === 1
+  const rain = month === 4 || month === 6
+  const winter = season === 3 && month !== 2,
+    summer = season === 1 && !rain
   const soot = night ? '#c2cccb' : '#374542'
   const accent = night ? '#ee9c81' : '#ac3c2c'
   const paper = '#fffdf3'
@@ -39,17 +41,28 @@ function inkMotion(w, h, season, r, night) {
     const x = Math.round((0.21 + r() * 0.72) * w)
     const y = Math.round((summer ? 0.47 + r() * 0.23 : 0.08 + r() * 0.54) * h)
     const size = ((0.55 + r() * 0.69) * scale).toFixed(2)
-    const time = (11 + r() * 10).toFixed(2)
+    const time = (rain ? 1.5 + r() : 11 + r() * 10).toFixed(2)
     const delay = (-r() * 21).toFixed(2)
-    const color = winter ? paper : summer ? (night ? '#f6e3ae' : paper) : i % 4 === 0 ? accent : soot
-    const mark =
-      winter || summer
+    const color = rain
+      ? soot
+      : winter
+        ? paper
+        : summer
+          ? night
+            ? '#f6e3ae'
+            : paper
+          : i % 4 === 0
+            ? accent
+            : soot
+    const mark = rain
+      ? '<path d="M0 0L-5 20" stroke="currentColor" stroke-width="0.85" opacity=".5"/>'
+      : winter || summer
         ? '<circle r="2.1"/>'
         : season === 2
           ? '<path d="M-7 1Q0-4 7-1Q1 3-7 1Z"/>'
           : '<path d="M-5 0Q-2-4 4-2L3 0L5 1Q1 4-5 0Z"/>'
     marks.push(
-      `<g style="animation:${summer ? 'glimmer' : 'drift'} ${time}s linear ${delay}s infinite"><g transform="translate(${x} ${y}) rotate(${(i * 137) % 360}) scale(${size})" fill="${color}">${mark}</g></g>`,
+      `<g style="animation:${rain ? 'rain' : summer ? 'glimmer' : 'drift'} ${time}s linear ${delay}s infinite"><g transform="translate(${x} ${y}) rotate(${rain ? 0 : (i * 137) % 360}) scale(${size})" color="${color}" fill="${color}">${mark}</g></g>`,
     )
   }
 
@@ -64,6 +77,7 @@ function inkMotion(w, h, season, r, night) {
   }
   return {
     css: `@keyframes drift{0%{transform:translate(-2%,-12%);opacity:0}25%{opacity:.62}48%{transform:translate(2%,1%)}72%{transform:translate(1%,8%);opacity:.51}100%{transform:translate(4%,16%);opacity:0}}
+  @keyframes rain{0%{transform:translate(1%,-10%);opacity:0}40%{opacity:.5}100%{transform:translate(-4%,34%);opacity:0}}
   @keyframes glimmer{0%,100%{opacity:0}32%,74%{opacity:.82}56%{transform:translate(2%,-5%);opacity:.18}}
   @keyframes current{0%{transform:translateX(-1%);opacity:.06}57%{opacity:.72}100%{transform:translateX(2%);opacity:.1}}
   @media(prefers-reduced-motion:reduce){.ink-motion{display:none}.ink-motion g{animation:none!important}}`,
@@ -83,7 +97,7 @@ export function cardSvg({ world, settings, width, height, png }) {
   const { css, marks } =
     settings.style === 'mineral'
       ? mineralMotion(w, h, season, r)
-      : inkMotion(w, h, season, r, daylight(settings.hour ?? 12) < 0.5)
+      : inkMotion(w, h, season, r, daylight(settings.hour ?? 12) < 0.5, viewMonth(world, season))
   // Some image hosts ignore media queries inside an embedded SVG. Respect
   // the creator's reduced-motion setting even in those viewers.
   const still = settings.style !== 'mineral' && settings.reducedMotion === true

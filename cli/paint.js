@@ -10,7 +10,7 @@ import { parseProfile } from '../src/data/profile.js'
 import { fetchProfile } from '../src/data/node.js'
 import { validLogin, validYear } from '../src/data/profile.js'
 import { createWorld } from '../src/world.js'
-import { monthNumber, seasonForMonth, periodKey } from '../src/period.js'
+import { monthNumber, periodKey } from '../src/period.js'
 import { paintBase } from '../src/art/landscape.js'
 import { animate, inscription } from '../src/art/motion.js'
 import { cardSvg } from '../src/art/card.js'
@@ -30,8 +30,8 @@ const help = [
   '  -o, --output FILE    Animated .svg or still .png (default gitink.svg)',
   '      --style NAME     ink or mineral (default ink)',
   '      --month M        Month 1–12. Omit for the whole year',
-  '      --season NAME    spring, summer, autumn or winter (auto for month, else spring)',
-  '      --hour NUMBER    Local scene hour, 0 through 24 (default 16.8)',
+  '      --season NAME    spring, summer, autumn or winter (auto from contributions)',
+  '      --hour NUMBER    Local scene hour, 0 through 24 (default 16.8 for a year, seasonal for a month)',
   '      --width PX       Image width, 320 through 4096 (default 1600)',
   '      --height PX      Image height, 128 through 4096 (default 40% of width)',
   '  -h, --help           Show this help',
@@ -62,16 +62,17 @@ function dimensions(args) {
   if (!['ink', 'mineral'].includes(style)) throw new Error('Choose ink or mineral for --style.')
   const month = monthNumber(args.month)
   const season =
-    args.season === undefined
-      ? month
-        ? seasonForMonth(month)
-        : 0
-      : ['spring', 'summer', 'autumn', 'winter'].indexOf(args.season)
+    args.season === undefined ? undefined : ['spring', 'summer', 'autumn', 'winter'].indexOf(args.season)
   if (season < 0) throw new Error('Choose spring, summer, autumn or winter for --season.')
   const h = args.hour ?? '16.8'
   if (!/^\d{1,2}(?:\.\d+)?$/.test(h) || Number(h) > 24)
     throw new Error('Choose an hour between 0 and 24.')
-  return { width, height, settings: { style, season, hour: Number(h) }, month }
+  return {
+    width,
+    height,
+    settings: { style, season, hour: args.hour === undefined ? undefined : Number(h) },
+    month,
+  }
 }
 
 async function readProfile(args) {
@@ -94,9 +95,12 @@ async function readProfile(args) {
 
 async function paint(profile, opts, extension) {
   const { createCanvas, GlobalFonts, loadImage } = await import('@napi-rs/canvas')
+  const world = createWorld(profile, opts.month)
+  opts.settings.season ??= world.scene.season
+  opts.settings.hour ??= world.scene.hour
   if (opts.settings.style !== 'mineral') {
-    const { brew, registerInk } = await import('../src/art/impressions.js')
-    for (const key of ['crags', 'banks', 'groves', 'mists', 'valleys']) {
+    const { brew, registerInk, studiesFor } = await import('../src/art/impressions.js')
+    for (const key of studiesFor(world, opts.settings)) {
       const src = await loadImage(
         fileURLToPath(new URL('../public/ink/' + key + '.webp', import.meta.url)),
       )
@@ -111,7 +115,6 @@ async function paint(profile, opts, extension) {
   }
 
   const { width, height, settings } = opts
-  const world = createWorld(profile, opts.month)
   const base = createCanvas(width, height)
   const geometry = paintBase(base, world, settings)
   const image = createCanvas(width, height)

@@ -20,6 +20,18 @@ The [start page](https://xuyuanbao666.github.io/GitInk/) opens with an empty use
 
 GitInk fetches a full calendar in one lookup and switches months locally. The annual streak can cross months. A monthly streak counts only days within that month. Months past the cutoff are dimmed. Months with zero activity stay available.
 
+## One calendar, twelve landscapes
+
+The annual scene follows your busiest month, using the earliest in a tie. Each month has its own light, weather and plants, from plum blossom and willows to autumn reeds and a snow-covered pavilion.
+
+![Twelve ink landscapes from the same sample account, January through December](docs/media/twelve-months.jpg)
+
+**What can 99 contributions look like?** These six samples use the same test account, year, 20 active days and daily counts. We moved only the dates. Watch how the ridges, mist, riverbanks and boats change.
+
+![Six annual landscapes for different distributions of 99 contributions](docs/media/calendars.jpg)
+
+The same account, date range and daily record reproduce the same terrain. The username also influences the brushwork, so two people with identical counts can have different scenes.
+
 ## Explore the painting
 
 Open **Painting** to visit the peaks. Each active week raises a mountain. Select a peak for the week's contribution count, drag a trail of ink over the river or choose **Sword flight** to cruise through the scroll. **Recap** returns to the same month.
@@ -28,7 +40,7 @@ Open **Painting** to visit the peaks. Each active week raises a mountain. Select
 
 [View the handscroll](https://xuyuanbao666.github.io/GitInk/?view=scroll&lang=en)　·　[Try mineral colors](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=en)　·　[Watch the 24-second film](https://xuyuanbao666.github.io/GitInk/film.html?lang=en)
 
-The painting's **Share** menu includes a 4K wallpaper, a phone poster, an animated profile SVG and a 16-second film. Six ink studies supply brush textures. Active weeks determine the position, depth and scale of mountains.
+The painting's **Share** menu includes a 4K wallpaper, a phone poster, an animated profile SVG and a 16-second film. Ten ink studies supply brush textures. Active weeks determine the position, depth and scale of mountains.
 
 | [Spring · blossoms](https://xuyuanbao666.github.io/GitInk/?season=spring&hour=16.8&lang=en) | [Summer · river](https://xuyuanbao666.github.io/GitInk/?season=summer&hour=11&lang=en) |
 | --- | --- |
@@ -65,16 +77,14 @@ Choose **Painting → Share → Animated profile image**, commit `gitink.svg` be
 For automatic updates, use the [complete workflow](docs/action.md). The Action renders the image. Your workflow decides whether to commit it. Switch `style` from `ink` (default) to `mineral` for blue and green washes.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.2.1
+- uses: xuyuanbao666/GitInk@v2.3.0
   with:
     user: ${{ github.repository_owner }}
     style: ink
-    season: spring
-    hour: '16.8'
     output: gitink.svg
 ```
 
-For a July painting, add `month: '7'` under `with` and omit `season` to use summer automatically. The SVG embeds a raster painting and animates ripples and weather. Choose PNG for viewers that restrict embedded images or motion.
+For a July painting, add `month: '7'` under `with`. Optional `season` and `hour` inputs override the automatic season and time. The SVG embeds a raster painting and animates ripples and weather. Choose PNG for viewers that restrict embedded images or motion.
 
 ## Run locally
 
@@ -108,7 +118,7 @@ Both painting and flight use Canvas 2D. Video export needs MediaRecorder. **More
 ## How to read the landscape
 
 - Weeks begin on Monday and stay within the selected year or month. A peak’s reference height scales with the square root of that week’s total. Overlap and decorative ridges affect what you see. Select a peak for exact counts.
-- Quiet periods deepen the mist. Public repositories add buildings, known stars add starlight and releases light lanterns. Visual counts are capped. Metadata reflects the lookup date, even for earlier years.
+- Daily counts affect the width and spacing of peaks. Streaks can feed waterfalls. Long gaps leave space for mist and water. Public repositories can add villages, known stars add starlight and releases light lanterns. Visual counts are capped. Metadata reflects the lookup date, even for earlier years.
 - The web app never loads a default account. An empty year or month has no contribution peaks. A failed lookup never substitutes another account’s data.
 - The browser sends the username and year to the independent [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) and requests public repository metadata from GitHub. The CLI reads GitHub’s public calendar directly. Public counts can include anonymized private activity. Local imports stay on your device. [Data coverage, privacy and limits](docs/data.md).
 

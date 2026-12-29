@@ -1,4 +1,5 @@
 import { bounds } from './period.js'
+import { describeScene } from './scene.js'
 // A landscape is reproducible. Geometry depends only on the login, year and public activity.
 const DAY = 86400000
 export const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x))
@@ -28,6 +29,11 @@ export function createWorld(profile, month = 0) {
     busiestTies = 0,
     firstActive = null,
     lastActive = null
+  const elapsed = (through - first) / DAY + 1
+  const extent = Date.UTC(year, period.month || 12, 1) - first
+  const account = hash([...login.toLowerCase()].reverse().join(''))
+  const series = [login.toLowerCase(), period.from, period.month]
+  let quiet = 0
   let active = 0,
     total = 0,
     chain = 0,
@@ -37,6 +43,8 @@ export function createWorld(profile, month = 0) {
   for (const { date, count } of days) {
     if (!count) continue
     const day = Date.parse(date)
+    series.push(date + '=' + count)
+    quiet = Math.max(quiet, (day - (prev || first - DAY)) / DAY - 1)
     const monday = day - ((new Date(day).getUTCDay() + 6) % 7) * DAY
     if (!all.has(monday))
       all.set(monday, {
@@ -45,6 +53,9 @@ export function createWorld(profile, month = 0) {
         days: 0,
         value: 0,
         streak: 0,
+        position: 0,
+        pattern: 0,
+        busiest: 0,
       })
     const w = all.get(monday)
     active++
@@ -63,6 +74,9 @@ export function createWorld(profile, month = 0) {
       busiestTies = 1
     } else if (count === busiest.count) busiestTies++
     w.days++
+    w.position += ((day - first + DAY * 0.5) / extent) * count
+    w.pattern = hash(w.pattern + '|' + date + '|' + count)
+    w.busiest = Math.max(w.busiest, count)
     w.value += count
     w.streak = Math.max(chain, w.streak)
   }
@@ -70,10 +84,39 @@ export function createWorld(profile, month = 0) {
   const high = Math.max(0, ...peaks.map((p) => p.value))
   const maxIndex = peaks.findIndex((p) => p.value === high)
   const idleDays = prev ? Math.max(0, (through - prev) / DAY) : (through - first) / DAY + 1
-  for (const p of peaks) p.height = Math.sqrt(p.value / high)
+  for (const p of peaks) {
+    p.height = Math.sqrt(p.value / high)
+    p.position /= p.value
+  }
+  quiet = Math.max(quiet, idleDays)
+  const seed = hash(series.join('/'))
+  const identity = random(hash('brush/' + account))
+  const scene = describeScene({
+    month: period.month,
+    months,
+    total,
+    active,
+    longest,
+    peaks,
+    high,
+    elapsed,
+    quiet,
+    signature: random(seed),
+    identity,
+  })
   // Leave a single quiet hill for navigation through an empty year. It never counts as activity.
   if (!peaks.length)
-    peaks.push({ from: iso(first), to: iso(through), days: 0, value: 0, height: 0, streak: 0 })
+    peaks.push({
+      from: iso(first),
+      to: iso(through),
+      days: 0,
+      value: 0,
+      height: 0,
+      streak: 0,
+      position: 0.5,
+      busiest: 0,
+      pattern: 0,
+    })
   return {
     login,
     year,
@@ -84,7 +127,8 @@ export function createWorld(profile, month = 0) {
     busiestTies,
     firstActive,
     lastActive,
-    seed: hash(login.toLowerCase() + '/' + year + (period.month ? '/' + period.month : '')),
+    seed,
+    scene,
     peaks,
     high,
     maxIndex,

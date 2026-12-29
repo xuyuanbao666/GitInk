@@ -4,8 +4,8 @@ import { mix, palette } from '../art/palette.js'
 import { clamp, random } from '../world.js'
 
 // The base drawing uses pigments that fade toward rice paper in the distance.
-export function pigment(settings) {
-  let p = palette(settings.season, settings.hour, settings.style)
+export function pigment(settings, world) {
+  let p = palette(settings.season, settings.hour, settings.style, world)
   const n = p.night
   const midnight = '#031327'
   p.sky = mix(p.zenith, midnight, n * 0.35)
@@ -115,7 +115,7 @@ export function atmosphere(ctx, atlas, g, world, p, t, settings) {
   const x = sunX,
     y = sunY
   if (p.inkWash) {
-    cinnabar(b, p, x, y, r * 0.85)
+    cinnabar(b, p, x, y, r * 0.85 * (p.sunScale || 1))
     return
   }
   glow(x, y, r * 3.5, r * 3.5, n > 0.5 ? '#b9ecef' : p.sun2, n * 0.24 + (p.inkWash ? 0.091 : 0.31))

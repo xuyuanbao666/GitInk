@@ -41,7 +41,27 @@ export function inkRidge(ctx, p, seed, week, index) {
   press(ctx, roll[(a + 1) % roll.length], -282, -height, 328, height * 1.16, 0.36, index % 2 === 1)
   press(ctx, roll[(a + 2) % roll.length], 307, -height * 1.1, 344, height * 1.34, 0.48, index % 2 === 0)
   b.glow(x, -128, 467, 129, p.mist, 0.53)
-  press(ctx, roll[a], x, -h, h * (0.72 + 0.17 * rng()), h * 1.069, 0.77 * d, index % 2 === 0)
+  const main =
+    hasInk('ranges') && p.month && index % 3 !== 1
+      ? p.range === 'alpine'
+        ? 'alpine'
+        : week.streak >= 4
+          ? 'cascade'
+          : p.range === 'pinnacle'
+            ? roll[a]
+            : p.range
+      : roll[a]
+  const wide = ['alpine', 'cascade', 'karst', 'woods'].includes(main)
+  press(
+    ctx,
+    main,
+    x,
+    -h,
+    h * (wide ? 1.43 : 0.72 + 0.17 * rng()),
+    h * (main === 'woods' ? 1.24 : 1.069),
+    0.77 * d,
+    index % 2 === 0,
+  )
   const shoulder = h * (0.54 + 0.27 * rng()),
     u = index % 2 ? 203 : -162
   b.glow(u, -shoulder * 0.61, 193, 129, p.mist, 0.34)
@@ -245,6 +265,9 @@ export function crossingReeds(ctx, p, seed, season, index) {
   const type = index % 4
   const b = brushes(ctx, seed)
   const { glow, line, dot, rand, r } = b
+  if (p.motif && (type === 0 || type === 3)) {
+    if (press(ctx, p.motif, -239, 0, 540, 354, 0.97, false)) return true
+  }
   if (type === 2) return false
   const part =
     type === 0 ? (season === 0 || season === 3 ? 'plum' : 'pine') : type === 1 ? 'bamboo' : 'reed'

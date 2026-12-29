@@ -1,3 +1,4 @@
+import { compose } from './composition.js'
 import { hasInk } from './impressions.js'
 import { brushPanorama, riverBanks, cinnabar } from './song.js'
 import { drawPlace } from '../scroll/places.js'
@@ -9,6 +10,7 @@ import { rock, background } from './terrain.js'
 import { random, clamp } from '../world.js'
 
 export function layout(world, aspect) {
+  if (world.scene) return compose(world, aspect)
   const skinny = aspect < 0.9,
     wide = aspect > 2.15
   const W = skinny ? 960 : wide ? 1860 : 1512,
@@ -101,7 +103,11 @@ function paintHeavens(b, p, g, world) {
   }
   const { x, y, r: r0 } = sun
   if (p.inkWash) {
-    cinnabar(b, p, x, y, r0 * 0.82)
+    cinnabar(b, p, x, y, r0 * 0.82 * (p.sunScale || 1))
+    if (p.rain) {
+      glow(x, y, r0 * 2.14, r0 * 1.96, p.mist, 0.65)
+      glow(x, y + r0 * 0.16, r0 * 3.4, r0 * 0.45, p.paper, 0.4)
+    }
     return
   }
   glow(x, y, r0 * 3.8, r0 * 3.4, p.sun2, p.inkWash ? 0.068 : 0.37)
@@ -343,7 +349,7 @@ export function paintBase(canvas, world, settings, geometry) {
   ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0)
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
-  const p = palette(season, hour, settings.style)
+  const p = palette(season, hour, settings.style, world)
   const b = brushes(ctx, world.seed ^ 992)
   const o = objects(b, p, season)
   paintHeavens(b, p, g, world)

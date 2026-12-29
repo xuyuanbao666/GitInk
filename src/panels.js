@@ -1,6 +1,7 @@
 import { t, l, fmt, by, language, daysLabel, countLabel, escapeText as safe } from './i18n.js'
 import { periodLabel, periodTitle, summaryLine, metrics, dayLabel } from './period.js'
 import { icon } from './icons.js'
+import { sceneTitle, viewMonth } from './scene.js'
 import { artwork, codebase, save, shareURL, snippets, recapPng } from './output.js'
 const dialog = by('dialog'),
   inside = by('inside')
@@ -162,9 +163,10 @@ export function panels(app) {
       'guide',
       t('guide'),
       `<p>${l('点用户名切换账号和年份，点月份看月报，点数字查看日历。打开画卷可选峰、换季和御剑。', 'Choose a username and year. Pick a month, or select the totals to see the calendar. Open the painting to explore a peak, change seasons or fly.')}</p>
-      <h3>${l('读画', 'Reading the painting')}</h3>
-      <p>${l('每个有贡献的自然周化作一座主峰，按时间自左至右排列。周总量的平方根决定基础峰高，透视和遮挡会改变视觉高度。连日活跃会在高峰间引出瀑布。年末或截点前的空白越长，山雾越浓。远山与松林是画面衬景。', 'Each active Monday–Sunday week becomes a peak, in date order. Its base height follows the square root of its contribution count. Perspective alters the apparent height. Streaks feed waterfalls on taller peaks. A long quiet spell at the end of the calendar deepens the mist. Background hills are decorative.')}</p>
-      <p>${l('公开仓库为村舍与楼阁，已知的星标和公开发布为夜空添星、点灯。为留出画面空间，房舍、星光和灯火有数量上限。仓库资料以查询时为准，历史年份仅切换贡献日历。', 'Public repositories bring buildings, stars appear in the night sky, and known releases light lanterns. Counts have visual caps. Repository metadata is current at lookup time, even for historical calendars.')}</p>
+      <h3>${l('读画', 'Reading the painting')} · ${sceneTitle(viewMonth(app.world, app.settings.season), language() === 'zh')}</h3>
+      <p>${l('年报取贡献最多的月份为景，并列时取最早的一个月。月报各有花木和天色。空白月份也有风景，不标贡献峰。', 'The year takes its scenery from the busiest month, using the earliest in a tie. Each month has its own plants and light. A quiet month still has scenery, without contribution markers.')}</p>
+      <p>${l('从左到右，每个活跃周是一座主峰。周贡献越多，峰的基础高度越高。贡献集中在哪几天，会改变峰的位置和宽度。连续活跃可引出瀑布，较长的间隔留作云水。用户名也参与构图。', 'Each active week raises one peak, from left to right. Weekly totals set the base height. Daily counts shape the spacing and width. Long streaks can feed waterfalls. Breaks leave room for mist and water. Your username also influences the composition.')}</p>
+      <p>${l('公开仓库可添村舍，已知的星标和公开发布为夜空添星、点灯。为留出画面空间，房舍、星光和灯火有数量上限。仓库资料以查询时为准，历史年份仅切换贡献日历。', 'Public repositories can add villages, stars appear in the night sky, and known releases light lanterns. Counts have visual caps. Repository metadata is current at lookup time, even for historical calendars.')}</p>
       <p>${l('用手指或鼠标在绢面上拖出墨迹。点击时辰可跟随本地季节，也能开启四季轮转。沿着同一份日历御剑游历横向水墨长卷。按 H 隐藏界面，再按一次恢复。', 'Drag to trail ink on the paper. Follow your local time or watch the seasons turn. Fly across a handscroll of your active weeks. H hides or shows controls.')}</p>
       <h3>${l('数据与隐私', 'Data and privacy')}</h3>
       <p>${t('privacy')} ${t('onlyLocal')}</p>

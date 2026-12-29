@@ -29,7 +29,8 @@ try {
 } catch {
   periodNotice = 'INVALID_MONTH'
 }
-let yearSeason = 0
+let yearSeason = null
+let pinnedHour = query.has('hour') && Number.isFinite(Number(query.get('hour')))
 const systemReduced = matchMedia('(prefers-reduced-motion: reduce)')
 const pref = (k, v) => {
   try {
@@ -203,10 +204,9 @@ function selectMonth(month) {
     month > state.world.lastMonth
   )
     return
-  if (!state.world.month) yearSeason = opts.season
+  if (!state.world.month) yearSeason = opts.season === state.world.scene.season ? null : opts.season
   cycle = false
   localTime = false
-  opts.season = month ? seasonForMonth(month) : yearSeason
   choose(state.profile, '', month)
 }
 function clear(yes, gallery = false) {
@@ -243,10 +243,25 @@ function choose(profile, message = '', month = state.world.month) {
   state.profile = profile
   if (month > +profile.through.slice(5, 7)) {
     month = 0
-    opts.season = yearSeason
     message = t('FUTURE_MONTH')
   }
+  const previous = state.world
   state.world = createWorld(profile, month)
+  const defaults = state.world.scene
+  if (entering) {
+    if (qSeason < 0) opts.season = defaults.season
+  } else if (switchingMonth) {
+    opts.season = month ? defaults.season : (yearSeason ?? defaults.season)
+  } else if (opts.season === previous.scene.season || previous.month !== month) {
+    opts.season = defaults.season
+  }
+  if (
+    !switchingMonth &&
+    !entering &&
+    (previous.login !== profile.login || previous.year !== profile.year)
+  )
+    yearSeason = null
+  if (!pinnedHour && !localTime && !cycle) opts.hour = lastPaperHour = defaults.hour
   state.selection = Math.max(state.world.maxIndex, 0)
   flag.hidden = true
   queuedNotice =
@@ -348,9 +363,9 @@ function settingsIntoURL() {
     if (viewer.active) url.searchParams.set('fly', String(viewer.focus + 1))
   }
   if (opts.style === 'mineral') url.searchParams.set('style', 'mineral')
-  if (opts.season !== (state.world.month ? seasonForMonth(state.world.month) : 0))
-    url.searchParams.set('season', seasons[opts.season])
-  if (Math.abs(opts.hour - 16.8) > 0.045) url.searchParams.set('hour', opts.hour.toFixed(1))
+  if (opts.season !== state.world.scene.season) url.searchParams.set('season', seasons[opts.season])
+  if (Math.abs(opts.hour - state.world.scene.hour) > 0.045)
+    url.searchParams.set('hour', opts.hour.toFixed(1))
   if (query.has('lang') || pref('locale')) url.searchParams.set('lang', language())
   try {
     history.replaceState(null, '', url)
@@ -366,7 +381,7 @@ function sync(updateSearch = false) {
     syncTime()
     return
   }
-  syncReview(w, state.profile)
+  syncReview(w, state.profile, opts.season)
   by('owner').textContent = '@' + w.login
   by('summary').title =
     '@' + w.login + ' · ' + periodLabel(w, language() === 'zh') + ' · ' + t('inspect')
@@ -424,6 +439,7 @@ function syncTime() {
   root.classList.toggle('night', h >= 18.7 || h < 5.6)
 }
 function setTime(hour, smooth = false) {
+  pinnedHour = true
   cycle = false
   localTime = false
   opts.hour = hour
@@ -575,6 +591,7 @@ function bind() {
   }
   by('sunrise').oninput = (e) => setTime(+e.target.value)
   by('localTime').onclick = () => {
+    pinnedHour = false
     localTime = !localTime
     cycle = false
     lastSync = -1
@@ -582,6 +599,7 @@ function bind() {
   }
   by('cycle').onclick = () => {
     localTime = false
+    pinnedHour = false
     cycle = !cycle
     if (cycle && opts.reducedMotion) setting('motion', false)
     syncTime()

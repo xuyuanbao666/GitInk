@@ -1,6 +1,8 @@
 import { by, t, l, language, countLabel } from './i18n.js'
 import { metrics, monthLabel, periodTitle, summaryLine, dayLabel } from './period.js'
 
+import { sceneTitle, viewMonth } from './scene.js'
+
 export function mountReview({ onMonth, openCalendar, edit, openPainting, save, view }) {
   const strip = by('periods'),
     tabs = []
@@ -29,7 +31,7 @@ export function mountReview({ onMonth, openCalendar, edit, openPainting, save, v
     tabs[index].focus({ preventScroll: true })
     tabs[index].click()
   })
-  return function syncReview(w, profile) {
+  return function syncReview(w, profile, season) {
     const zh = language() === 'zh'
     const title = periodTitle(w, zh)
     by('journalTitle').textContent = title
@@ -42,7 +44,7 @@ export function mountReview({ onMonth, openCalendar, edit, openPainting, save, v
     by('painting').setAttribute(
       'aria-label',
       by('app').classList.contains('reviewing')
-        ? title + ' · ' + l('水墨山水', 'Ink landscape')
+        ? title + ' · ' + l('水墨山水', 'Ink landscape') + ' · ' + sceneTitle(viewMonth(w, season), zh)
         : t('points'),
     )
     const caption = []
@@ -69,7 +71,12 @@ export function mountReview({ onMonth, openCalendar, edit, openPainting, save, v
       const future = m > w.lastMonth
       const n = m ? w.months[m - 1] : w.months.reduce((a, b) => a + b, 0)
       const text = monthLabel(m, zh)
-      const detail = text + ' · ' + (future ? l('超出统计范围', 'Outside the calendar') : countLabel(n))
+      const detail =
+        text +
+        ' · ' +
+        (future
+          ? l('超出统计范围', 'Outside the calendar')
+          : countLabel(n) + (m ? ' · ' + sceneTitle(m, zh) : ''))
       el.textContent = text
       el.disabled = future
       el.title = detail

@@ -1,3 +1,4 @@
+import { tintMonth } from './months.js'
 import { inkstone } from './inkstone.js'
 import { clamp } from '../world.js'
 
@@ -195,7 +196,7 @@ function theme(season, phase) {
     night: phase === 3 ? 1 : 0,
   }
 }
-export function palette(season, hour, style = 'ink') {
+export function palette(season, hour, style = 'ink', world) {
   const stops = [
     [0, 3],
     [4.5, 3],
@@ -215,5 +216,6 @@ export function palette(season, hour, style = 'ink') {
   const p = theme(season, a),
     q = theme(season, b)
   for (const k of Object.keys(p)) p[k] = k === 'night' ? p[k] * (1 - t) + q[k] * t : mix(p[k], q[k], t)
-  return style === 'mineral' ? p : inkstone(season, hour, p, mix)
+  const tone = style === 'mineral' ? { ...p, season } : inkstone(season, hour, p, mix)
+  return world?.scene ? tintMonth(tone, world, mix) : tone
 }

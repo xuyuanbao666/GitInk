@@ -1,3 +1,4 @@
+import { composeRidges, composeBanks } from './river-scene.js'
 import { hasInk, press } from './impressions.js'
 import { random, clamp } from '../world.js'
 import { mix } from './palette.js'
@@ -62,6 +63,7 @@ export function breathingRoom(b, p, W, H, y, seed, amount = 1) {
   }
 }
 export function brushPanorama(ctx, world, p, g) {
+  if (world.scene) return composeRidges(ctx, world, p, g)
   const { W, H, lake, skinny } = g,
     b = brushes(ctx, world.seed ^ 7393)
   const width = Math.max(W * 1.06, H * 0.94)
@@ -129,6 +131,7 @@ export function brushPanorama(ctx, world, p, g) {
 }
 
 export function riverBanks(ctx, p, g, world) {
+  if (world.scene) return composeBanks(ctx, p, g, world)
   const { W, H, lake, skinny } = g
   const b = brushes(ctx, world.seed ^ 9622)
   const n = p.night

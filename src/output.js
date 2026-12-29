@@ -4,7 +4,7 @@ import { animate, inscription } from './art/motion.js'
 import { paint, surface } from './art/studio.js'
 import { layout } from './art/landscape.js'
 import { clamp } from './world.js'
-import { periodKey, periodLabel, dayLabel, seasonForMonth } from './period.js'
+import { periodKey, periodLabel, dayLabel } from './period.js'
 import { printSummary } from './art/summary.js'
 export const homepage = 'https://xuyuanbao666.github.io/GitInk/'
 export const codebase = 'https://github.com/xuyuanbao666/GitInk'
@@ -28,9 +28,9 @@ export function shareURL(world, settings, flight = false) {
   url.searchParams.set('user', world.login)
   url.searchParams.set('year', world.year)
   if (world.month) url.searchParams.set('month', String(world.month))
-  if (settings.season !== (world.month ? seasonForMonth(world.month) : 0))
-    url.searchParams.set('season', seasons[settings.season])
-  if (Math.abs(settings.hour - 16.8) > 0.045) url.searchParams.set('hour', settings.hour.toFixed(1))
+  if (settings.season !== world.scene.season) url.searchParams.set('season', seasons[settings.season])
+  if (Math.abs(settings.hour - world.scene.hour) > 0.045)
+    url.searchParams.set('hour', settings.hour.toFixed(1))
   url.searchParams.set('lang', language())
   if (settings.style === 'mineral') url.searchParams.set('style', 'mineral')
   if (flight) url.searchParams.set('fly', '1')
@@ -58,7 +58,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v2.2.1
+      - uses: xuyuanbao666/GitInk@v2.3.0
         with:
           user: '${world.login}'
           year: '${world.year}'${world.month ? "\n          month: '" + world.month + "'" : ''}

@@ -1,13 +1,23 @@
 // The white in each study represents unsized paper. Treat optical density as a
 // brush, so the sky, ground, weather and lights remain independent of the ink.
 import { clamp } from '../world.js'
-export const studies = ['crags', 'banks', 'groves', 'mists', 'valleys', 'falls']
+import { plants, monthStudies, sheetForMonth, viewMonth } from '../scene.js'
+const baseStudies = ['crags', 'banks', 'groves', 'mists', 'valleys']
+export const studies = [...baseStudies, 'falls', 'ranges', ...monthStudies]
+export function studiesFor(world, settings) {
+  if (!world.scene) return baseStudies
+  return [...baseStudies, 'ranges', sheetForMonth(viewMonth(world, settings.season))]
+}
 const surfaces = new Map()
 const pending = new Map()
 
 // Coordinates are in the original studies. The last pair locates each peak,
 // root, or point of contact with the river. These anchors do not move with light.
 export const prints = {
+  karst: ['ranges', 0, 0, 768, 512, 421, 27],
+  cascade: ['ranges', 768, 0, 768, 512, 1334, 28],
+  alpine: ['ranges', 0, 512, 768, 512, 418, 535],
+  woods: ['ranges', 768, 512, 768, 512, 1337, 588],
   needle: ['crags', 0, 0, 560, 869, 338, 38],
   crown: ['crags', 571, 0, 613, 869, 904, 43],
   curling: ['crags', 1200, 0, 574, 869, 1487, 52],
@@ -28,6 +38,27 @@ export const prints = {
   gorge: ['falls', 0, 707, 1122, 695, 629, 1355],
 }
 
+// The anchor lies on the water line near the trunk, measured on each sheet.
+const roots = [
+  [156, 452],
+  [112, 454],
+  [103, 451],
+  [112, 450],
+  [110, 449],
+  [109, 449],
+  [165, 433],
+  [95, 453],
+  [100, 465],
+  [127, 451],
+  [99, 454],
+  [126, 466],
+]
+plants.forEach((plant, i) => {
+  const x = (i % 2) * 768,
+    y = Math.floor((i % 4) / 2) * 512
+  prints[plant] = [monthStudies[Math.floor(i / 4)], x, y, 768, 512, x + roots[i][0], y + roots[i][1]]
+})
+
 export function brew(source, create, key) {
   const w = source.width,
     h = source.height
@@ -36,10 +67,24 @@ export function brew(source, create, key) {
   ctx.drawImage(source, 0, 0)
   const field = ctx.getImageData(0, 0, w, h)
   const data = field.data
+  const pigment = monthStudies.includes(key)
+  // Retain mineral colour in petals and leaves. White paper contributes no
+  // ink, so adjacent panels can be placed over either a pale or a night sky.
   // Preserve grey veins and dry marks, without adding a rectangular paper patch.
   const margin =
     key === 'mists' ? 0 : key === 'falls' ? 48 : key === 'groves' ? 24 : key === 'banks' ? 14 : 22
   for (let k = 0; k < data.length; k += 4) {
+    if (pigment) {
+      const floor = Math.min(data[k], data[k + 1], data[k + 2])
+      const ink = clamp((249 - floor) / 228)
+      const factor = ink > 0 ? 0.93 / ink : 0
+      const black = 17 + (1 - ink) * 13
+      data[k] = black + (data[k] - floor) * factor
+      data[k + 1] = black + 2 + (data[k + 1] - floor) * factor
+      data[k + 2] = black + 1 + (data[k + 2] - floor) * factor
+      data[k + 3] = 255 * ink
+      continue
+    }
     const density = clamp((249 - (data[k] * 0.24 + data[k + 1] * 0.66 + data[k + 2] * 0.1)) / 224)
     data[k] = 15 + (1 - density) * 24
     data[k + 1] = 19 + (1 - density) * 26
