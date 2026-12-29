@@ -14,13 +14,15 @@
 
 1. Open [GitInk](https://xuyuanbao666.github.io/GitInk/?lang=en), enter your GitHub username, choose a year and select **Create recap**. No sign-in or API key required.
 2. Select a **month** to see its landscape and busiest day. Choose **Year** to return. Select the numbers to open the daily calendar.
-3. Open **Share recap** to save a 1440 × 1980 PNG or copy a link to the selected period. Local imports stay on your device.
+3. Choose **↓ All 12 months** beside the title to download a **2668 × 2178 JPG** with all twelve landscapes. You can do this from the year view or any month. **Share recap** still saves a single PNG or copies the link.
 
 The [start page](https://xuyuanbao666.github.io/GitInk/) opens with an empty username field. Use it to invite friends. A shared recap URL with `?user=…` opens that account. Select the GitInk logo to start over.
 
 GitInk fetches a full calendar in one lookup and switches months locally. The annual streak can cross months. A monthly streak counts only days within that month. Months past the cutoff are dimmed. Months with zero activity stay available.
 
 ## One calendar, twelve landscapes
+
+The three-column, four-row image includes your username, year, scene names and monthly totals. GitInk draws the sheet locally from the loaded calendar and starts one download. If the browser blocks it, use **Download again** or press and hold the preview. Months beyond the cutoff say “Not covered” and measured quiet months show zero.
 
 The annual scene follows your busiest month, using the earliest in a tie. Each month has its own light, weather and plants, from plum blossom and willows to autumn reeds and a snow-covered pavilion.
 
@@ -77,7 +79,7 @@ Choose **Painting → Share → Animated profile image**, commit `gitink.svg` be
 For automatic updates, use the [complete workflow](docs/action.md). The Action renders the image. Your workflow decides whether to commit it. Switch `style` from `ink` (default) to `mineral` for blue and green washes.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.3.1
+- uses: xuyuanbao666/GitInk@v2.4.0
   with:
     user: ${{ github.repository_owner }}
     style: ink

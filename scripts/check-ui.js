@@ -169,6 +169,7 @@ try {
       assert.equal(await page.textContent('#owner'), '')
       assert.equal(await page.textContent('#profileName'), '')
       assert(!(await page.isVisible('#recap')))
+      assert(!(await page.isVisible('#downloadAlbum')))
       assert(!(await page.isVisible('#pickAccount')))
       assert.doesNotMatch(await page.innerText('body'), /xuyuanbao666/i)
       assert(!new URL(page.url()).searchParams.has('user'))
@@ -196,6 +197,7 @@ try {
       await click('#generate')
       await page.waitForSelector('#entryStatus.problem')
       assert(!(await page.isVisible('#recap')))
+      assert(!(await page.isVisible('#downloadAlbum')))
       assert.equal(await page.inputValue('#username'), '@test-visitor')
       assert.equal(await page.textContent('#owner'), '')
       failLookup = false
@@ -257,6 +259,27 @@ try {
     await click('#dismiss')
     assert.equal(await page.getAttribute('[data-season="1"]', 'aria-pressed'), 'true')
     if (!portable) assert.equal(new URL(page.url()).searchParams.get('month'), '7')
+    console.log('Downloading the twelve-month sheet from July')
+    const sameView = page.url()
+    const sameCalls = apiCalls.length
+    const albumDownload = page.waitForEvent('download', { timeout: 120000 })
+    await click('#downloadAlbum')
+    const sheet = await albumDownload
+    assert.equal(sheet.suggestedFilename(), 'GitInk-test-visitor-2015-12-months.jpg')
+    const jpeg = await readFile(await sheet.path())
+    assert.equal(jpeg.readUInt16BE(0), 0xffd8)
+    assert.equal(jpeg.readUInt16BE(jpeg.length - 2), 0xffd9)
+    const dimensions = await page.locator('#albumPreview #saved-preview').evaluate(async (img) => {
+      await img.decode()
+      return [img.naturalWidth, img.naturalHeight]
+    })
+    assert.deepEqual(dimensions, [2668, 2178])
+    assert.equal(await page.getAttribute('#saveAlbum', 'download'), sheet.suggestedFilename())
+    await click('#dismiss')
+    assert.equal(page.url(), sameView)
+    assert.equal(apiCalls.length, sameCalls)
+    assert.deepEqual(await summaryValues(), ['188', '3', '3'])
+    assert.equal(await page.getAttribute('[data-month="7"]', 'aria-pressed'), 'true')
     await click('#openCalendar')
     assert.equal(await page.locator('#cal.monthCalendar button').count(), 31)
     assert.equal(await page.locator('#cal .record').textContent(), '9')
@@ -265,6 +288,7 @@ try {
     await click('#dismiss')
     await click('#reportShare')
     await page.locator('#saved-preview').evaluate((img) => img.decode())
+    assert(await page.locator('[data-do="album"]').isVisible())
     const savePng = page.waitForEvent('download')
     await click('#saveReview')
     const result = await savePng

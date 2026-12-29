@@ -2,7 +2,7 @@ import { t, l, fmt, by, language, daysLabel, countLabel, escapeText as safe } fr
 import { periodLabel, periodTitle, summaryLine, metrics, dayLabel } from './period.js'
 import { icon } from './icons.js'
 import { sceneTitle, viewMonth } from './scene.js'
-import { artwork, codebase, save, shareURL, snippets, recapPng } from './output.js'
+import { artwork, codebase, save, shareURL, snippets, recapPng, albumJpeg } from './output.js'
 const dialog = by('dialog'),
   inside = by('inside')
 export function panels(app) {
@@ -281,6 +281,66 @@ export function panels(app) {
     by('cal').onpointerover = by('cal').onfocusin = by('cal').onclick = showDay
     by('cal').onpointerleave = () => (by('detailDay').textContent = pinned || highlight)
   }
+  async function exportAlbum() {
+    if (app.busy || !app.profile || (dialog.open && dialog.dataset.view === 'album' && task)) return
+    const profile = app.profile,
+      zh = language() === 'zh',
+      style = app.settings.style
+    const caption = profile.year + ' · ' + t('album')
+    pane(
+      'album',
+      caption,
+      `<div id="albumPreview"><canvas id="albumSheet" aria-hidden="true"></canvas></div>
+      <div id="albumStatus" role="status" aria-live="polite">${t('prepare')}</div>
+      <div id="albumActions"><progress id="albumProgress" aria-label="${t('paintingAlbum')}" value="0" max="12"></progress>
+      <button type="button" class="btn secondary" id="cancelAlbum">${t('cancel')}</button></div>`,
+    )
+    const control = new AbortController()
+    task = control
+    const active = () =>
+      !control.signal.aborted && task === control && dialog.open && app.profile === profile
+    const sheet = by('albumSheet'),
+      preview = by('albumPreview'),
+      status = by('albumStatus'),
+      actions = by('albumActions')
+    by('cancelAlbum').onclick = hide
+    try {
+      const { blob, name } = await albumJpeg(profile, style, zh, sheet, control.signal, (month) => {
+        if (!active()) return
+        by('albumProgress').value = month
+        status.textContent = t('paintingAlbum') + ' · ' + month + ' / 12'
+      })
+      if (!active()) return
+      objectURL = URL.createObjectURL(blob)
+      const img = document.createElement('img')
+      img.id = 'saved-preview'
+      img.src = objectURL
+      img.alt = '@' + profile.login + ' · ' + caption
+      if (img.decode) await img.decode()
+      if (!active()) return
+      preview.replaceChildren(img)
+      status.textContent = t('albumReady')
+      const download = document.createElement('a')
+      download.className = 'btn'
+      download.id = 'saveAlbum'
+      download.href = objectURL
+      download.download = name
+      download.innerHTML = icon('download') + t('again')
+      actions.replaceChildren(download)
+      download.click()
+    } catch (error) {
+      if (!active()) return
+      preview.hidden = true
+      status.textContent = t('fail')
+      actions.innerHTML =
+        '<button class="btn" data-do="album">' + icon('refresh') + t('albumRetry') + '</button>'
+      console.warn('Twelve-month image export failed', error)
+    } finally {
+      sheet.width = sheet.height = 1
+      if (task === control) task = null
+    }
+  }
+
   async function exportReport() {
     if (app.busy) return
     const w = app.world,
@@ -302,7 +362,8 @@ export function panels(app) {
             icon('link') +
             l('复制链接', 'Copy link') +
             '</button>') +
-        '</div><div id="copyState" role="status"></div>',
+        '</div><div id="copyState" role="status"></div>' +
+        row('album', 'download', '2668 × 2178 · JPG'),
     )
     const control = new AbortController()
     task = control
@@ -351,7 +412,7 @@ export function panels(app) {
       `<canvas id="preview" width="820" height="365"></canvas>
     ${local ? '<p>' + t('onlyLocal') + '</p>' : '<div class="buttons">' + button('copyLink', 'link') + button('linkFly', 'sword', l('御剑链接', 'Flight link'), true) + button('readme', 'github', l('个人主页', 'Profile README'), true) + '</div>'}
     <section id="choices">
-      ${row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG' + (local ? '' : l(' · 含御剑链接二维码', ' · with flight QR'))) + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', app.world.month ? l('约 16 秒', '16 seconds') : t('clip'), app.world.month ? l('月度短片', 'Month in motion') : t('film')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
+      ${row('album', 'download', '2668 × 2178 · JPG') + row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG' + (local ? '' : l(' · 含御剑链接二维码', ' · with flight QR'))) + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', app.world.month ? l('约 16 秒', '16 seconds') : t('clip'), app.world.month ? l('月度短片', 'Month in motion') : t('film')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
     </section>
     <div id="rendering" role="status" hidden><progress id="progress" max="1"></progress><span id="progressLabel"></span></div>`,
     )
@@ -494,6 +555,7 @@ export function panels(app) {
     if (!node || node.disabled) return
     const act = node.dataset.do
     if (['wall', 'poster', 'card', 'film'].includes(act)) return render(act)
+    if (act === 'album') return exportAlbum()
     if (act === 'readme') return showSnippet('md')
     if (act === 'yaml') return showSnippet('yaml')
     if (act === 'copyLink') return showSnippet('link')
@@ -545,6 +607,7 @@ export function panels(app) {
     story,
     exportsPanel,
     exportReport,
+    exportAlbum,
     dateOptions,
   }
 }

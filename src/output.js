@@ -6,6 +6,7 @@ import { layout } from './art/landscape.js'
 import { clamp } from './world.js'
 import { periodKey, periodLabel, dayLabel } from './period.js'
 import { printSummary } from './art/summary.js'
+import { albumSize, planAlbum, prepareAlbum, placeScene } from './art/album.js'
 export const homepage = 'https://xuyuanbao666.github.io/GitInk/'
 export const codebase = 'https://github.com/xuyuanbao666/GitInk'
 const stem = (world) => 'GitInk-' + world.login + '-' + periodKey(world)
@@ -58,7 +59,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v2.3.1
+      - uses: xuyuanbao666/GitInk@v2.4.0
         with:
           user: '${world.login}'
           year: '${world.year}'${world.month ? "\n          month: '" + world.month + "'" : ''}
@@ -135,6 +136,46 @@ export async function recapPng(world, settings, zh, signal) {
     src.close?.()
   }
 }
+// Draw in calendar order on an independent sheet, with a single reusable
+// scratch canvas. Never switch the live view to another month for an export.
+export async function albumJpeg(profile, style, zh, canvas, signal, report) {
+  const album = planAlbum(profile, zh, style)
+  const { tileWidth: w, tileHeight: h } = albumSize
+  canvas.width = albumSize.width
+  canvas.height = albumSize.height
+  const ctx = canvas.getContext('2d', { alpha: false })
+  const tile = surface(w, h)
+  const brush = tile.getContext('2d', { alpha: false })
+  try {
+    await document.fonts.ready
+    aborted(signal)
+    prepareAlbum(ctx, album)
+    for (const page of album.tiles) {
+      aborted(signal)
+      const { world, settings } = page
+      const src = await paint(world, settings, w, h)
+      try {
+        aborted(signal)
+        animate(brush, src, world, settings, layout(world, w / h), 0)
+        inscription(brush, w, h, world, settings, { title: true, signature: false })
+        placeScene(ctx, tile, page)
+      } finally {
+        if (src.close) src.close()
+        else src.width = src.height = 1
+      }
+      report(world.month)
+      // Yield between sheets even in browsers using the main-thread fallback.
+      await new Promise((done) => setTimeout(done, 0))
+    }
+    aborted(signal)
+    const blob = await imageBlob(canvas, 'image/jpeg')
+    aborted(signal)
+    return { blob, name: album.name }
+  } finally {
+    tile.width = tile.height = 1
+  }
+}
+
 export function videoType() {
   if (!HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) return ''
   return (

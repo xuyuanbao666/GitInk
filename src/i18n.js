@@ -138,6 +138,14 @@ const dict = {
   ],
   fail: ['导出未完成，请重试。', 'Could not complete export. Try again.'],
   prepare: ['正在准备…', 'Preparing…'],
+  album: ['十二月景长图', 'All 12 months'],
+  albumTip: ['生成并下载十二月景长图', 'Create and download all 12 landscapes'],
+  paintingAlbum: ['正在绘制十二月景', 'Painting the twelve landscapes'],
+  albumReady: [
+    '长图已生成，可再次下载或长按保存。',
+    'Ready. Download again or hold the image to save it.',
+  ],
+  albumRetry: ['重新生成', 'Try again'],
   done: [
     '已生成，若浏览器未自动保存，可再次下载。',
     'Ready. Download again if your browser did not save it.',

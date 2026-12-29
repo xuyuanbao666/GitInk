@@ -2,6 +2,7 @@ import './panels.css'
 import './paper.css'
 import './review.css'
 import './entry.css'
+import './album.css'
 import { cover, mountEntry } from './entry.js'
 import { monthNumber, periodTitle, seasonForMonth, periodLabel } from './period.js'
 import { mountReview } from './review.js'
@@ -117,6 +118,7 @@ const syncReview = mountReview({
   openCalendar: menu.story,
   edit: menu.editor,
   save: menu.exportReport,
+  album: menu.exportAlbum,
   openPainting: () => setReview(false),
   view: () => setReview(true),
 })
@@ -224,7 +226,7 @@ function clear(yes, gallery = false) {
 function choose(profile, message = '', month = state.world.month) {
   if (
     dialog.open &&
-    (['story', 'snippet', 'export', 'complete', 'recapShare'].includes(dialog.dataset.view) ||
+    (['story', 'snippet', 'export', 'complete', 'recapShare', 'album'].includes(dialog.dataset.view) ||
       profile.source === 'import')
   )
     menu.hide()
@@ -277,6 +279,7 @@ function lockData(busy) {
     'share',
     'fly',
     'reportShare',
+    'downloadAlbum',
     'openCalendar',
     'openPainting',
     'readReview',

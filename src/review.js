@@ -3,7 +3,7 @@ import { metrics, monthLabel, periodTitle, summaryLine, dayLabel } from './perio
 
 import { sceneTitle, viewMonth } from './scene.js'
 
-export function mountReview({ onMonth, openCalendar, edit, openPainting, save, view }) {
+export function mountReview({ onMonth, openCalendar, edit, openPainting, save, album, view }) {
   const strip = by('periods'),
     tabs = []
   for (let m = 0; m <= 12; m++) {
@@ -17,6 +17,7 @@ export function mountReview({ onMonth, openCalendar, edit, openPainting, save, v
   by('pickAccount').onclick = edit
   by('openCalendar').onclick = openCalendar
   by('reportShare').onclick = save
+  by('downloadAlbum').onclick = album
   by('openPainting').onclick = openPainting
   by('readReview').onclick = view
   strip.addEventListener('keydown', (e) => {
