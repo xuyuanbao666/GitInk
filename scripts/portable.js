@@ -1,5 +1,6 @@
 // Produce a self-contained file that can run from file:// with the network disabled.
 import { build } from 'vite'
+import { studies } from '../src/art/impressions.js'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
@@ -31,22 +32,30 @@ if (worker) {
   )
 }
 const licenses = await Promise.all(
-  ['LICENSE', 'public/qr-LICENSE.txt', 'public/fonts/Ink-OFL.txt', 'public/fonts/Cormorant-OFL.txt'].map(
-    (file) => readFile(file, 'utf8'),
-  ),
+  [
+    'LICENSE',
+    'public/qr-LICENSE.txt',
+    'public/fonts/Ink-OFL.txt',
+    'public/fonts/Running-OFL.txt',
+    'public/fonts/Cormorant-OFL.txt',
+  ].map((file) => readFile(file, 'utf8')),
 )
 html = html
   .replace(/<script type="module"[^>]+><\/script>/g, '')
   .replace(/<link rel="stylesheet"[^>]+>/, () => '<style>' + style + '</style>')
   .replace(/<link rel="preload"[^>]+>/g, '')
   .replaceAll('./seal.svg', await data('public/seal.svg', 'image/svg+xml'))
-for (const font of ['Ink', 'Cormorant']) {
+for (const font of ['Ink', 'Running', 'Cormorant']) {
   html = html.replaceAll(
     '../fonts/' + font + '.ttf',
     await data('public/fonts/' + font + '.ttf', 'font/ttf'),
   )
 }
-const info = '<script type="text/plain" id="licenses">' + licenses.join('\n\n') + '</script>'
+const images = {}
+for (const key of studies) images[key] = await data('public/ink/' + key + '.webp', 'image/webp')
+const library =
+  '<script type="application/json" id="brush-library">' + JSON.stringify(images) + '</script>'
+const info = library + '<script type="text/plain" id="licenses">' + licenses.join('\n\n') + '</script>'
 html = html.replace(
   '</body>',
   () =>

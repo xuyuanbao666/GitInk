@@ -15,6 +15,7 @@ English and Chinese issues and pull requests are welcome. 中文和英文都可�
 | --- | --- |
 | `src/data` | Public calendar, schema validation, metadata, snapshot and caching |
 | `src/world.js` | Monday-based grouping and the reproducible mapping from calendar to peaks |
+| `public/ink` | Six original monochrome studies used as ink textures by the browser, portable build and CLI |
 | `src/art` | Paper, brushwork, animated water, weather, interactive ink and SVG export |
 | `src/scroll` | 2D journey, layered scenery, calligraphic character, water reflections, plants and architecture |
 | `src/main.js`, `src/viewer.js`, `src/panels.js` | User interface, lifecycle and controls |

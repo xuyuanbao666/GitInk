@@ -2,6 +2,7 @@ import { layout, paintBase } from './landscape.js'
 import { animate } from './motion.js'
 import { clamp, daylight } from '../world.js'
 import { Ink } from './ink.js'
+import { warmInk, layersForWorker } from './impressions.js'
 
 export function surface(width, height) {
   const c = document.createElement('canvas')
@@ -19,7 +20,10 @@ function failWorker() {
   for (const { fallback } of work.values()) fallback()
   work.clear()
 }
-export function paint(world, settings, w, h) {
+let sent = ''
+export async function paint(world, settings, w, h) {
+  const ink = settings.style !== 'mineral'
+  if (ink) await warmInk(['crags', 'banks', 'mists', 'groves', 'valleys'])
   return new Promise((resolve, reject) => {
     const fallback = () => {
       try {
@@ -46,6 +50,19 @@ export function paint(world, settings, w, h) {
       }
     }
     if (!worker) return fallback()
+    if (ink) {
+      const plates = layersForWorker()
+      if (!plates) return fallback()
+      const keys = Object.keys(plates).join(':')
+      if (sent !== keys) {
+        try {
+          worker.postMessage({ plates })
+          sent = keys
+        } catch {
+          return fallback()
+        }
+      }
+    }
     const id = ++serial
     work.set(id, { resolve, fallback })
     worker.postMessage({

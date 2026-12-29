@@ -1,3 +1,4 @@
+import { cinnabar } from '../art/song.js'
 import { brushes } from '../art/brush.js'
 import { mix, palette } from '../art/palette.js'
 import { clamp, random } from '../world.js'
@@ -113,6 +114,10 @@ export function atmosphere(ctx, atlas, g, world, p, t, settings) {
   }
   const x = sunX,
     y = sunY
+  if (p.inkWash) {
+    cinnabar(b, p, x, y, r * 0.85)
+    return
+  }
   glow(x, y, r * 3.5, r * 3.5, n > 0.5 ? '#b9ecef' : p.sun2, n * 0.24 + (p.inkWash ? 0.091 : 0.31))
   glow(x, y, r * 1.77, r * 1.77, n > 0.5 ? '#ffffdd' : p.inkWash ? '#fffdf6' : '#fff6d6', 0.56)
   dot(x, y, r, gradient(y - r, r * 2, [p.sun, mix(p.sun, p.sun2, 0.48), p.sun2]))
@@ -182,7 +187,7 @@ export function air(b, p, g, offset, t, band) {
   const count = band === 0 ? 20 : 12
   for (let j = 0; j < count; j++) {
     const w = r(140, 520),
-      h = r(4, 36),
+      h = p.inkWash ? r(16, 59) : r(4, 36),
       drift = (j % 2 ? 1 : -1) * t * ((j % 6) + 4)
     const period = W + w * 2
     let x = (r(0, W) - offset * r(0.7, 1.1) + drift) % period
@@ -190,8 +195,9 @@ export function air(b, p, g, offset, t, band) {
       H * (band === 0 ? r(0.12, 0.425) : band === 1 ? r(0.333, 0.633) : r(0.55, 0.744)) +
       Math.sin(j + t * 0.33) * 6
     x = ((((x + w) % period) + period) % period) - w
-    glow(x, y, w, h, p.cloud, r(0.105, 0.38) * (band === 0 ? 0.7 : 1))
-    glow(x + w * 0.21, y + h * 0.14, w * 0.62, h * 0.39, p.cloud, r(0.17, 0.37))
+    const softness = p.inkWash ? (1 - p.night * 0.58) * (band === 0 ? 0.32 : 0.68) : 1
+    glow(x, y, w, h, p.cloud, r(0.105, 0.38) * (band === 0 ? 0.7 : 1) * softness)
+    glow(x + w * 0.21, y + h * 0.14, w * 0.62, h * 0.48, p.cloud, r(0.17, 0.37) * softness)
   }
 }
 

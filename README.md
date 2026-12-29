@@ -12,9 +12,11 @@
 
 </div>
 
-In **v2.0.0**, each active week raises a peak in a side-scrolling 2D *shanshui* (山水) handscroll. Long streaks feed waterfalls. After dark, stars and releases light the sky and riverbanks.
+[**View the handscroll without controls**](https://xuyuanbao666.github.io/GitInk/?view=scroll&fly=1&lang=en) · Tap the paper to return to the controls.
 
-The default painting pairs ink washes on rice paper with touches of vermilion. For a blue-green edition, turn on **More options → Mineral colors** or open [`?style=mineral`](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=en).
+In **v2.1.0**, each active week raises a peak in a side-scrolling 2D *shanshui* (山水) handscroll. Long streaks feed waterfalls. After dark, stars and releases light the sky and riverbanks.
+
+The default painting layers six original ink studies with mist, moving water, brush lettering and vermilion highlights. Your active weeks determine the placement, depth and scale of the peaks. For a blue-green edition, turn on **More options → Mineral colors** or open [`?style=mineral`](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=en).
 
 ## Paint your year
 
@@ -58,7 +60,7 @@ Download **Share → Animated profile image**, commit `gitink.svg` beside your p
 For automatic updates, use the [complete workflow](docs/action.md). The Action renders the image. Your workflow decides whether to commit it. Switch `style` from `ink` (default) to `mineral` for blue and green washes.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.0.0
+- uses: xuyuanbao666/GitInk@v2.1.0
   with:
     user: ${{ github.repository_owner }}
     style: ink

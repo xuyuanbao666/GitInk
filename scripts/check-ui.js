@@ -108,6 +108,11 @@ try {
       offline: portable,
     })
     const errors = []
+    const artSheets = new Set()
+    page.on('response', (response) => {
+      if (response.ok() && response.url().includes('/ink/'))
+        artSheets.add(response.url().split('/').pop())
+    })
     page.setDefaultTimeout(process.env.CI ? 90000 : 30000)
     console.log('Checking', entry.width, entry.height, portable ? 'offline' : 'web')
     page.on('console', (msg) => {
@@ -126,6 +131,19 @@ try {
         getComputedStyle(document.getElementById('warming')).visibility === 'hidden',
     )
     assert.equal(await page.textContent('#owner'), '@xuyuanbao666')
+    if (portable) {
+      const embedded = await page.evaluate(() =>
+        Object.values(JSON.parse(document.getElementById('brush-library').textContent)),
+      )
+      assert.equal(embedded.length, 6)
+      assert(embedded.every((src) => src.startsWith('data:image/webp;base64,')))
+    } else assert(artSheets.has('crags.webp') && artSheets.has('banks.webp'))
+    await click('#more')
+    await click('[data-do=mount]')
+    assert(await page.locator('#app.clear.gallery .calligraphy').isVisible())
+    assert(!(await page.locator('#header').isVisible()))
+    await page.locator('#painting').click({ position: { x: 45, y: 102 } })
+    assert(await page.locator('#header').isVisible())
     await click('#peakPin')
     assert.match(await page.textContent('#peakValue'), /188/)
     await click('#forward')
@@ -165,6 +183,7 @@ try {
       await click('#dismiss')
     }
     await checkFlight(page, mobile)
+    if (!portable) assert.equal(artSheets.size, 6)
     await click('#more')
     const picker = page.waitForEvent('filechooser')
     await click('[data-do=import]')

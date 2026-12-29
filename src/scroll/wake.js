@@ -46,7 +46,34 @@ function vapor(b, pose, p, t, state, calm) {
     grad.addColorStop(1, color + '00')
     b.poly([...aa, ...bb], grad, [0.17, 0.51, 0.94, 0.99, 0.89, 0.98][layer] * fade)
   }
-  glow(endX, endY, 81 * s, 17 * s, p.inkWash ? p.shine : '#a6fff1', 0.81)
+  if (p.inkWash) {
+    const charcoal = p.night > 0.58 ? p.light : p.ink
+    for (let strand = 0; strand < 18; strand++) {
+      let u = r(-1, 1),
+        flow = t * (0.54 + strand * 0.008),
+        size = r(0.25, 1.5)
+      const extent = 12 + Math.floor(rand() * 43)
+      ctx.globalAlpha = (0.13 + 0.3 * rand()) * fade
+      ctx.lineWidth = size
+      const ramp = ctx.createLinearGradient(endX, endY, endX - length * dir * 0.72, endY)
+      ramp.addColorStop(0, charcoal)
+      ramp.addColorStop(0.86, charcoal + '45')
+      ramp.addColorStop(1, charcoal + '00')
+      ctx.strokeStyle = ramp
+      ctx.beginPath()
+      for (let j = 0; j < extent; j++) {
+        const [x, y] = samples[j]
+        const z = j / 56
+        ctx[j === 0 || rand() < 0.078 ? 'moveTo' : 'lineTo'](
+          x,
+          y + s * (u * (5 + z * 32) + 2.7 * Math.sin(u * 9 + z * 27 + flow) + r(-0.68, 0.68)),
+        )
+      }
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }
+  glow(endX, endY, 81 * s, 17 * s, p.inkWash ? p.shine : '#a6fff1', 0.76)
   for (let i = 0; i < (calm ? 14 : 62); i++) {
     const f = (rand() + t * r(0.27, 0.77)) % 1
     const [px, py] = samples[Math.floor(f * 56)]
@@ -67,7 +94,7 @@ export function traveler(ctx, g, world, settings, state, t) {
   const calm = settings.reducedMotion
   const s =
     z *
-    (g.skinny ? 0.94 : 0.945) *
+    (g.skinny ? 0.914 : p.inkWash ? 0.79 : 0.945) *
     (1 - 0.064 * boost) *
     (calm ? 1 : 1 - 0.068 * Math.sin(state.turn * Math.PI))
   const x = clamp(state.anchor * W + (g.skinny ? dir * 0.068 * W : 0), 214 * s + 5, W - 214 * s - 5)

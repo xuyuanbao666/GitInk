@@ -59,7 +59,7 @@ runs:
         cp package.json package-lock.json "$runtime/"
         cp -R src cli "$runtime/"
         mkdir "$runtime/public"
-        cp -R public/fonts "$runtime/public/"
+        cp -R public/fonts public/ink "$runtime/public/"
         cd -- "$runtime"
         npm ci --ignore-scripts --omit=dev --include=optional --no-audit --no-fund
         printf 'runtime=%s\n' "$runtime" >> "$GITHUB_OUTPUT"

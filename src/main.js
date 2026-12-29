@@ -114,6 +114,15 @@ function ready(st) {
     toast(queuedNotice, 5000)
     queuedNotice = ''
   }
+  if (
+    initial &&
+    query.get('view') === 'scroll' &&
+    !request &&
+    !arrival &&
+    !dialog.open &&
+    !by('toast').textContent
+  )
+    clear(true, true)
   initial = false
   if (arrival && dialog.open) {
     dialog.addEventListener(
@@ -128,15 +137,19 @@ function ready(st) {
   if (arrival && !request && !dialog.open) {
     const index = Math.min(arrival, st.world.peaks.length) - 1
     arrival = 0
-    viewer.launch(st.world, index)
+    viewer.launch(st.world, index).then(() => {
+      if (viewer.active && query.get('view') === 'scroll') clear(true, true)
+    })
   }
 }
 function redraw(flags) {
   if (!viewer.active) studio.request(state.world, opts, flags)
   else if (viewer.paused) viewer.step(0)
 }
-function clear(yes) {
+function clear(yes, gallery = false) {
+  root.classList.toggle('gallery', yes && gallery)
   root.classList.toggle('clear', yes)
+  settingsIntoURL()
   if (yes) by('toast').hidden = true
   by('restore').hidden = !yes
   if (yes) {
@@ -216,6 +229,10 @@ function settingsIntoURL() {
   if (state.profile.source !== 'import' && state.profile.source !== 'snapshot') {
     url.searchParams.set('user', state.profile.login)
     url.searchParams.set('year', state.profile.year)
+  }
+  if (root.classList.contains('gallery')) {
+    url.searchParams.set('view', 'scroll')
+    if (viewer.active) url.searchParams.set('fly', String(viewer.focus + 1))
   }
   if (opts.style === 'mineral') url.searchParams.set('style', 'mineral')
   if (opts.season) url.searchParams.set('season', seasons[opts.season])
@@ -374,6 +391,27 @@ function bind() {
     sync()
   }
   by('restore').onclick = () => clear(false)
+  let contact = null
+  root.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (root.classList.contains('gallery')) contact = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    },
+    true,
+  )
+  root.addEventListener(
+    'pointerup',
+    (e) => {
+      if (contact?.id !== e.pointerId) return
+      if (
+        root.classList.contains('gallery') &&
+        Math.hypot(e.clientX - contact.x, e.clientY - contact.y) < 8
+      )
+        clear(false)
+      contact = null
+    },
+    true,
+  )
   by('full').onclick = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()

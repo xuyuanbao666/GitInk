@@ -12,7 +12,9 @@
 
 </div>
 
-**2.0.0 · 2D 水墨横卷**　淡墨铺远山，浓墨勾松石，剑穗和印章上点几笔朱砂。每个活跃周一座主峰，连日的创作化作溪瀑。入夜后，仓库的星标照亮天空，发布记录点起山间的灯。
+[**赏画 · 隐去操作栏，保留行书与印章**](https://xuyuanbao666.github.io/GitInk/?view=scroll&fly=1&lang=zh)　轻点画面恢复操作。
+
+**2.1.0 · 云山入墨**　淡墨铺远山，浓墨勾松石，剑穗和印章上点几笔朱砂。每个活跃周一座主峰，连日的创作化作溪瀑。入夜后，仓库的星标照亮天空，发布记录点起山间的灯。
 
 **点上方动图，一键起飞。** 手机和电脑都能直接看飞剑沿江巡航，无需登录或填写用户名。也可以从示例画卷的[第二峰云桥](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=zh)出发。
 
@@ -46,7 +48,7 @@
 希望画卷每天更新，可以复制[完整工作流](docs/action.md#将山河放上个人主页)。渲染步骤如下。
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.0.0
+- uses: xuyuanbao666/GitInk@v2.1.0
   with:
     user: ${{ github.repository_owner }}
     style: ink

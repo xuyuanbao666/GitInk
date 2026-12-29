@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v2.0.0
+      - uses: xuyuanbao666/GitInk@v2.1.0
         with:
           user: ${{ github.repository_owner }}
           output: gitink.svg

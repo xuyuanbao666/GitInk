@@ -84,7 +84,7 @@ export function birds(ctx, p, g, seed, t, progress, calm) {
     crane(b, p, x, y, (i === 3 ? 0.64 : b.r(0.28, 0.59)) * g.z, t * 3.12 + i * 1.82)
   }
   const spread = 1.58 * g.W
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < (p.inkWash ? 0 : 2); k++) {
     const x = wrap(0.085 * g.W - progress * 0.28 + spread * k * 0.5, spread) - 185
     for (let j = 0; j < 6; j++) {
       const px = x + j * 24 + sin(t * 0.31 + j) * 5
@@ -232,7 +232,7 @@ export function water(ctx, g, p, world, t, pos, low, reflect, atlas, key, settin
       },
       1.13,
     )
-    const s = g.z * 0.89
+    const s = g.z * (p.inkWash ? 0.745 : 0.89)
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(0.014 * sin(1.62 * t))
@@ -250,7 +250,7 @@ export function wind(ctx, p, g, settings, t, pos, world, boost) {
   const { W, H, lake } = g
   const { r, rand, dot, line, oval, glow } = brushes(ctx, world.seed ^ 2526)
   const season = settings.season
-  const count = (settings.quality === 'low' ? 51 : 94) * (p.inkWash ? 0.71 : 1)
+  const count = (settings.quality === 'low' ? 51 : 94) * (p.inkWash ? 0.62 : 1)
   const snow = season === 3
   for (let j = 0; j < count; j++) {
     const z = r(0.46, 1.52),
@@ -260,7 +260,7 @@ export function wind(ctx, p, g, settings, t, pos, world, boost) {
     let x = wrap(u * (W + 89) - (pos * 0.89 + t * 22) * z + 28 * sin(0.88 * t + phase), W + 89) - 43
     let y = wrap(v * (H + 42) + z * t * (snow ? 25 : 37) + 20 * sin(t * 0.86 + phase * 3.6), H + 42) - 21
     let a = sin(t * 2.41 + phase)
-    const size = z * z * 1.54
+    const size = z * z * (p.inkWash ? 1.16 : 1.54)
     if (season === 1) {
       y = lake * (0.22 + 0.97 * v) + 17 * cos(t * 0.74 + j)
       glow(x, y, 6 * z, 6 * z, p.shine, 0.5 + 0.46 * a)
@@ -287,12 +287,12 @@ export function wind(ctx, p, g, settings, t, pos, world, boost) {
   for (let j = 0; j < lamps; j++) {
     const u = rand(),
       v = rand(),
-      z = 0.5 + rand() * 1.12
+      z = 0.42 + rand() * 1.02
     const x = wrap(u * (W + 54) - pos * z * 0.24 + sin(t * 0.44 + j) * 15, W + 54) - 27
     const progress = wrap(v + t * 0.027, 1)
     const y = (0.84 - progress * 0.79) * H
     const opacity = Math.min(1, progress * 10, (1 - progress) * 14) * p.night
-    glow(x, y, 23 * z, 25 * z, '#ff8b28', opacity * 0.89)
+    glow(x, y, 18 * z, 19 * z, '#ff9839', opacity * 0.74)
     oval(x, y, 4 * z, 5 * z, 0, '#ff6b24', opacity * 0.91)
     oval(x, y, 2.9 * z, 4.1 * z, 0, '#fff6b7', opacity)
     line(x, y + 4 * z, x, y + 9 * z, p.gold, 0.77, opacity)

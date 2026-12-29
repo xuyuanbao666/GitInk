@@ -3,7 +3,7 @@
 const seasons = [
   {
     mist: '#f7f5ee',
-    paper: '#f6f4ed',
+    paper: '#f6f2e8',
     peak: '#49504e',
     wash: '#999f98',
     flowers: '#db9288',

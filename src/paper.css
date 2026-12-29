@@ -256,3 +256,59 @@
     margin: 0 0 0 auto;
   }
 }
+@font-face {
+  font-family: Running;
+  src: url('/fonts/Running.ttf') format('truetype');
+  font-display: swap;
+}
+#app[data-style='ink'] .calligraphy > span,
+#app[data-style='ink'] #chapter span {
+  font-family: Running, Ink, 'KaiTi', serif;
+  letter-spacing: 0.016em;
+  transform: rotate(-1deg);
+}
+#app[data-style='ink'] .calligraphy {
+  font-size: min(6.8vw, 8.65dvh);
+}
+#app[data-style='ink'] .calligraphy b {
+  font-size: 0.285em;
+  bottom: 0.1em;
+  left: 97%;
+}
+#app[data-style='ink'] .calligraphy b,
+#app[data-style='ink'] #chapter b {
+  border-radius: 11% 4% 12% 4%;
+  transform: rotate(3deg);
+  outline: 1px solid #f5dfc6;
+  background: repeating-linear-gradient(43deg, #a73924 0px, #b02d20 1.5px, #9e3021 2px);
+}
+@media (max-aspect-ratio: 3/4), (max-width: 720px) {
+  #app[data-style='ink'] .calligraphy {
+    font-size: min(11vw, 5.7dvh);
+    left: 5.35%;
+    top: 13%;
+  }
+}
+#app.clear.gallery:not(.flying) .calligraphy,
+#app.clear.gallery.flying #chapter:not([hidden]) {
+  display: block;
+  animation: inscribe 1.35s cubic-bezier(0.25, 0.3, 0.18, 0.99) 0.15s both;
+}
+#app.gallery #restore {
+  opacity: 0;
+  pointer-events: none;
+}
+#app.gallery #restore:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+@keyframes inscribe {
+  from {
+    clip-path: inset(-10% -150% 100% -40%);
+    opacity: 0.35;
+  }
+  to {
+    clip-path: inset(-10% -150% -20% -40%);
+    opacity: 1;
+  }
+}

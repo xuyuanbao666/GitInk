@@ -1,3 +1,5 @@
+import { hasInk } from './impressions.js'
+import { brushPanorama, riverBanks, cinnabar } from './song.js'
 import { drawPlace } from '../scroll/places.js'
 import { inkBanks } from './inkbanks.js'
 import { brushes } from './brush.js'
@@ -29,6 +31,7 @@ export function layout(world, aspect) {
             ? [0.265, 0.49, 0.775][i]
             : 0.18 + i * spacing)
     if (!xs && n > 3 && i > 0 && i < n - 1) nx += spacing * 0.24 * (rng() - 0.5)
+    if (skinny && nx < 0.51) nx += 0.108 * (0.51 - nx)
     const depth = n <= 10 ? 0 : ((i + Math.floor(i / trackCount / 3)) % trackCount) / trackCount
     const exposure = n <= 10 ? 1 : 0.71 + 0.29 * rng()
     const protectedZone = nx < 0.235 ? clamp(0.73 + (nx - 0.18) * 5) : 1
@@ -97,6 +100,10 @@ function paintHeavens(b, p, g, world) {
     }
   }
   const { x, y, r: r0 } = sun
+  if (p.inkWash) {
+    cinnabar(b, p, x, y, r0 * 0.82)
+    return
+  }
   glow(x, y, r0 * 3.8, r0 * 3.4, p.sun2, p.inkWash ? 0.068 : 0.37)
   glow(x, y, r0 * 1.54, r0 * 1.54, p.haze, 0.88)
   dot(x, y, r0, gradient(y - r0, 2 * r0, [p.sun, p.sun2]))
@@ -297,9 +304,13 @@ function paintLake(b, p, g, canvas) {
   ctx.save()
   ctx.translate(0, lake * 1.39)
   ctx.scale(1, -0.39)
-  ctx.globalAlpha = p.inkWash ? 0.176 : 0.33
+  ctx.globalAlpha = p.inkWash ? 0.159 : 0.33
   const end = Math.floor((canvas.height * lake) / H)
-  ctx.drawImage(canvas, 0, 0, canvas.width, end, 0, 0, W, lake)
+  if (p.inkWash) {
+    const quiet = Math.min(lake, sun.y + sun.r * 1.05)
+    const start = Math.floor((canvas.height * quiet) / H)
+    ctx.drawImage(canvas, 0, start, canvas.width, end - start, 0, quiet, W, lake - quiet)
+  } else ctx.drawImage(canvas, 0, 0, canvas.width, end, 0, 0, W, lake)
   ctx.restore()
   const cx = sun.x
   glow(cx, lake + 0.094 * H, sun.r * 1.86, H * 0.223, p.sun2, p.inkWash ? 0.085 : 0.3)
@@ -336,6 +347,14 @@ export function paintBase(canvas, world, settings, geometry) {
   const b = brushes(ctx, world.seed ^ 992)
   const o = objects(b, p, season)
   paintHeavens(b, p, g, world)
+  if (p.inkWash && hasInk('crags') && hasInk('mists') && hasInk('banks') && hasInk('groves')) {
+    brushPanorama(ctx, world, p, g)
+    paintLake(b, p, g, canvas)
+    riverBanks(ctx, p, g, world)
+    b.texture(W, H, 0.71)
+    ctx.restore()
+    return g
+  }
   background(b, p, W, H, lake, sun.x / W)
   const ordered = [...g.peaks].sort((a, b) => b.depth - a.depth || a.size - b.size)
   const density = ordered.length

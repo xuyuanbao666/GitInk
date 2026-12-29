@@ -1,5 +1,10 @@
 import { paintBase } from './landscape.js'
-self.onmessage = ({ data: { id, world, settings, w, h } }) => {
+import { registerInk } from './impressions.js'
+self.onmessage = ({ data: { id, world, settings, w, h, plates } }) => {
+  if (plates) {
+    for (const [key, bitmap] of Object.entries(plates)) registerInk(key, bitmap)
+    return
+  }
   try {
     const canvas = new OffscreenCanvas(w, h)
     paintBase(canvas, world, settings)

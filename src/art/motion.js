@@ -378,16 +378,21 @@ export function inscription(ctx, w, h, world, settings, { title = true, signatur
     ctx.fillStyle = ink
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = size + 'px Ink, KaiTi, serif'
+    ctx.font =
+      size * (p.inkWash ? 1.13 : 1) +
+      (p.inkWash ? 'px Running, Ink, KaiTi, serif' : 'px Ink, KaiTi, serif')
     Array.from('码上山河').forEach((c, i) => ctx.fillText(c, x + size * 0.21, y + i * size * 0.958))
-    const a = size * 0.365,
-      b = x + size * 0.94,
-      v = y + size * 1.83
+    const a = size * 0.31,
+      b = x + size * 0.98,
+      v = y + size * 2.47
     ctx.save()
     ctx.translate(b, v)
     ctx.rotate(-0.04)
     ctx.fillStyle = stamp
     ctx.fillRect(-a * 0.58, -a * 0.11, a * 1.16, a * 2.17)
+    ctx.strokeStyle = '#fff1d5'
+    ctx.lineWidth = a * 0.04
+    ctx.strokeRect(-a * 0.51, -a * 0.04, a * 1.02, a * 2.02)
     ctx.fillStyle = '#fff0d5'
     ctx.font = a * 0.9 + 'px Ink, KaiTi, serif'
     const seal = calendarSeal(world.year)

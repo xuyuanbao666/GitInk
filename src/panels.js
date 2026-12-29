@@ -94,6 +94,12 @@ export function panels(app) {
             '</span>' +
             icon('upRight') +
             '</a>') +
+        row(
+          'mount',
+          'peak',
+          l('只留画面和题款，轻点恢复操作栏', 'Keep the inscription. Tap to restore controls.'),
+          l('赏画', 'View as a handscroll'),
+        ) +
         row('hide', 'hide') +
         toggle('mineral', app.settings.style === 'mineral') +
         toggle('motion', app.settings.reducedMotion) +
@@ -380,6 +386,7 @@ export function panels(app) {
     }
     const at = Number(by('weekSelect')?.value)
     hide()
+    if (act === 'mount') app.clear(true, true)
     if (act === 'hide') app.clear(true)
     if (act === 'import') by('file').click()
     if (act === 'reset') app.reset()

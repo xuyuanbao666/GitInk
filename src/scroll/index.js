@@ -1,3 +1,5 @@
+import { inkRidge, inkRange, inkSettlement, crossingReeds } from './handscroll.js'
+import { warmInk, hasInk } from '../art/impressions.js'
 import { clamp } from '../world.js'
 import { mix } from '../art/palette.js'
 import { brushes } from '../art/brush.js'
@@ -19,7 +21,7 @@ function frameSpace(width, height, state, settings) {
   const rise = Math.max(0, Math.min(1, Math.abs(Math.sin(phase))))
   const lake = H * (skinny ? 0.692 : 0.733) - (state.y - 0.6) * H * 0.063
   const sunY = H * (0.267 - rise * 0.09)
-  const sunR = skinny ? W * 0.111 : Math.min(H * 0.087, W * 0.094)
+  const sunR = skinny ? W * 0.089 : Math.min(H * 0.071, W * 0.082)
   return { W, H, lake, skinny, z, sunX, sunY, sunR, p: pigment(settings) }
 }
 
@@ -35,6 +37,7 @@ function panels(camera, anchor, step, radius, W, visit) {
   }
 }
 function range(ctx, atlas, g, world, pos, key, level) {
+  if (g.p.inkWash && hasInk('mists')) return inkRange(ctx, g, world, pos, level)
   const { W, H, lake, p } = g
   const { c } = atlas.get(
     'range' + key + level,
@@ -67,7 +70,8 @@ function skyline(ctx, atlas, g, world, settings, pos, key) {
       (cc) => {
         cc.save()
         cc.translate(650, 648)
-        mountains(cc, p, seed, week, idx)
+        if (p.inkWash && hasInk('crags')) inkRidge(cc, p, seed, week, idx)
+        else mountains(cc, p, seed, week, idx)
         cc.restore()
         cc.globalCompositeOperation = 'destination-in'
         const e = cc.createLinearGradient(0, 0, 1300, 0)
@@ -84,7 +88,7 @@ function skyline(ctx, atlas, g, world, settings, pos, key) {
       0.91,
     )
     const stretch = (H / 900) * (skinny ? 0.84 : 0.928)
-    ctx.globalAlpha = 0.83
+    ctx.globalAlpha = p.inkWash ? 0.87 : 0.83
     ctx.drawImage(c, x - 650 * u, lake - stretch * 648, 1300 * u, 664 * stretch)
     ctx.globalAlpha = 1
   })
@@ -101,7 +105,7 @@ function settlements(ctx, atlas, g, world, settings, pos, key, t) {
   const { W, H, lake, skinny, z, p } = g
   const u = skinny ? 0.77 : clamp(W / 1600, 0.84, 1.26)
   const width = SPACING * u
-  const origin = W * (skinny ? 0.773 : 0.788)
+  const origin = W * (skinny ? 0.821 : 0.805)
   const density = p.night
   for (let i = 0; i < 2; i++) {
     const small = i === 0
@@ -121,6 +125,17 @@ function settlements(ctx, atlas, g, world, settings, pos, key, t) {
         drawHeight,
         (cc) => {
           cc.translate(drawWidth / 2, drawHeight - 12)
+          if (p.inkWash && hasInk('banks') && hasInk('groves') && hasInk('falls') && hasInk('mists'))
+            return inkSettlement(
+              cc,
+              kind,
+              seed,
+              p,
+              settings.season,
+              world.peaks[idx],
+              world.knownReleases > 0 || p.night > 0.51,
+              small,
+            )
           return paintBank(
             cc,
             kind,
@@ -134,7 +149,11 @@ function settlements(ctx, atlas, g, world, settings, pos, key, t) {
         },
         small ? 0.88 : 1.03,
       )
-      if (kind === 'summit' && !small) x -= skinny ? W * 0.108 : W * 0.04
+      if (!small) {
+        if (kind === 'summit') x -= skinny ? W * 0.225 : W * 0.159
+        else if (['town', 'pavilion', 'hall', 'gorge', 'gate'].includes(kind))
+          x -= skinny ? W * 0.114 : W * 0.077
+      }
       ctx.drawImage(c, x - (drawWidth * s) / 2, y - s * (drawHeight - 12), drawWidth * s, drawHeight * s)
       const b = brushes(ctx, seed + 24)
       cascade(b, p, meta.falls, t, x, y, s)
@@ -159,13 +178,19 @@ function garden(ctx, atlas, g, world, settings, pos, key) {
       400,
       (cc) => {
         cc.translate(395, 375)
+        if (
+          p.inkWash &&
+          hasInk('groves') &&
+          crossingReeds(cc, p, world.seed + 1153 * idx, settings.season, type)
+        )
+          return
         nearGarden(cc, p, world.seed + 1153 * idx, settings.season, type)
       },
       0.91,
     )
     const s = z * (1 + (idx % 3) * 0.07)
     const side = clamp(Math.abs(x / W - 0.48) * 1.8)
-    const y = H + (type === 2 ? -H * 0.038 : s * (208 - 151 * side))
+    const y = H + (type === 2 ? -H * 0.038 : s * (279 - 214 * side))
     ctx.save()
     ctx.translate(x, y)
     const sign = idx % 2 ? -1 : 1
@@ -211,6 +236,7 @@ function render(ctx, atlas, mirror, world, state, t, settings) {
 }
 
 export async function createFlight({ canvas, world, settings, onFocus }) {
+  if (settings.style !== 'mineral') await warmInk()
   const ctx = canvas.getContext('2d', { alpha: false })
   if (!ctx) throw new Error('Canvas 2D unavailable')
   const pilot = journey(world, onFocus)

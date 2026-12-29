@@ -84,9 +84,18 @@ async function readProfile(args) {
 }
 
 async function paint(profile, opts, extension) {
-  const { createCanvas, GlobalFonts } = await import('@napi-rs/canvas')
+  const { createCanvas, GlobalFonts, loadImage } = await import('@napi-rs/canvas')
+  if (opts.settings.style !== 'mineral') {
+    const { brew, registerInk } = await import('../src/art/impressions.js')
+    for (const key of ['crags', 'banks', 'groves', 'mists', 'valleys']) {
+      const src = await loadImage(
+        fileURLToPath(new URL('../public/ink/' + key + '.webp', import.meta.url)),
+      )
+      registerInk(key, brew(src, createCanvas, key))
+    }
+  }
   const fontDir = fileURLToPath(new URL('../public/fonts/', import.meta.url))
-  for (const family of ['Ink', 'Cormorant']) {
+  for (const family of ['Ink', 'Running', 'Cormorant']) {
     if (!GlobalFonts.registerFromPath(join(fontDir, family + '.ttf'), family)) {
       throw new Error('Could not load the bundled ' + family + ' typeface.')
     }
