@@ -711,6 +711,7 @@ dialog,
 #app.clear #shade,
 #app.clear .calligraphy,
 #app.clear #track,
+#app.clear #steer,
 #app.clear #peakTag {
   display: none;
 }

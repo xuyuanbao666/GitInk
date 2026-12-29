@@ -6,6 +6,7 @@ The 2D brushwork, 3D geometry, materials, and ambient wind and water are generat
 
 | Component | Use | License |
 | --- | --- | --- |
+| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | On-device poster links | [MIT](public/qr-LICENSE.txt) |
 | [three.js](https://github.com/mrdoob/three.js) | WebGL renderer | [MIT](public/three-LICENSE.txt) |
 | [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) | Calligraphic inscription, subset in `Ink.ttf` | [SIL OFL 1.1](public/fonts/Ink-OFL.txt) |
 | [Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond) | Latin lettering, 600-weight subset in `Cormorant.ttf` | [SIL OFL 1.1](public/fonts/Cormorant-OFL.txt) |

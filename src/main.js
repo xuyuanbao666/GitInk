@@ -32,6 +32,7 @@ const opts = {
     (matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency < 5 ? 'low' : 'high'),
   reducedMotion: pref('motion') ? pref('motion') === '1' : systemReduced.matches,
 }
+let arrival = /^([1-9]|[1-4][0-9]|5[0-4])$/.test(query.get('fly')) ? Number(query.get('fly')) : 0
 let localTime = false,
   lastSync = -1,
   cycle = false,
@@ -103,6 +104,11 @@ function ready(st) {
     queuedNotice = ''
   }
   initial = false
+  if (arrival && !request && !dialog.open) {
+    const index = Math.min(arrival, st.world.peaks.length) - 1
+    arrival = 0
+    viewer.launch(st.world, index)
+  }
 }
 function redraw(flags) {
   if (!viewer.active) studio.request(state.world, opts, flags)
@@ -110,6 +116,7 @@ function redraw(flags) {
 }
 function clear(yes) {
   root.classList.toggle('clear', yes)
+  if (yes) by('toast').hidden = true
   by('restore').hidden = !yes
   if (yes) {
     closeClock()
@@ -140,6 +147,7 @@ function lockData(busy) {
     button.disabled = busy
 }
 function cancelRequest() {
+  arrival = 0
   activeRequest++
   request?.abort()
   request = null
@@ -165,6 +173,7 @@ async function lookup(login, year, force = false) {
   } catch (e) {
     if (id !== activeRequest || e.name === 'AbortError') return
     status()
+    arrival = 0
     const err = t(e.code || 'NETWORK')
     toast(err, 5500)
     if (initial && !studio.image) {

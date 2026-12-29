@@ -91,6 +91,7 @@ try {
       await click('[data-do="card"]')
       const svg = await readFile(await (await download).path(), 'utf8')
       assert.match(svg, /data:image\/png;base64,/)
+      await page.locator('#saved-preview').evaluate((img) => img.decode())
       await click('#dismiss')
     }
     if (portable || mobile) {
@@ -101,6 +102,9 @@ try {
         console.log('Testing WebGL 2 controls')
         await click('#fly')
         await page.waitForSelector('#app.flying')
+        await page.keyboard.press('h')
+        assert(!(await page.locator('#steer').isVisible()))
+        await page.keyboard.press('h')
         await page.keyboard.down('ArrowRight')
         await page.waitForSelector('#auto[aria-pressed="false"]')
         await page.keyboard.up('ArrowRight')
@@ -132,6 +136,9 @@ try {
     await click('#summary')
     assert((await page.locator('#cal').boundingBox()).height < 100)
     assert.equal(await page.locator('#weekSelect').count(), 0)
+    await click('#dismiss')
+    await click('#share')
+    assert.equal(await page.locator('[data-do=linkFly]').count(), 0)
     assert.deepEqual(errors, [])
     await page.close()
     console.log(

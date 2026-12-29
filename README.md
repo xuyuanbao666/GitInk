@@ -4,7 +4,7 @@
 
 **Turn your GitHub year into a living Chinese landscape. Fly through it on a sword.**
 
-[**Paint my year ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[简体中文](README.zh-CN.md)　·　[Profile Action](docs/action.md)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)
+[**Paint my year ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[Fly now](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=en)　·　[简体中文](README.zh-CN.md)　·　[Profile Action](docs/action.md)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)
 
 <a href="https://xuyuanbao666.github.io/GitInk/"><img src="docs/media/passage.webp" alt="A GitHub contribution calendar becomes a painted valley. A sword rider flies above the river, a mountaintop temple and a lantern-lit village." width="840"></a>
 
@@ -19,13 +19,17 @@ Each active week raises a peak. A streak feeds a waterfall. When the sun sets, p
 1. Open [GitInk](https://xuyuanbao666.github.io/GitInk/?lang=en). Enter a public GitHub username and pick a year. On a phone, tap the magnifier. No sign-in or API key is required.
 2. Select a summit to read its week. Tap the signature for the daily calendar. Drag across the sky to leave a trail of wet ink.
 3. Choose **Sword flight**. Cruise through the valley, steer for yourself, or jump to a particular week. In the example, the second peak has a temple above the clouds.
-4. Return to the painting and open **Share**. Save a wallpaper, a phone poster, an animated SVG or a short year-in-review film. The link opens a fresh lookup. Keep a data snapshot to reproduce the same calendar later.
+4. Return to the painting and open **Share**. Save a wallpaper, a phone poster, an animated SVG or a short year-in-review film. Scan a public poster’s QR code to launch a flight. Imported calendars stay unlinked. The link opens a fresh lookup. Keep a data snapshot to reproduce the same calendar later.
 
 | [Spring · cherry blossoms](https://xuyuanbao666.github.io/GitInk/?season=spring&amp;hour=16.8) | [Summer · jade water](https://xuyuanbao666.github.io/GitInk/?season=summer&amp;hour=11) |
 | --- | --- |
 | ![Spring](docs/media/spring.jpg) | ![Summer](docs/media/summer.jpg) |
 | [Autumn · dawn](https://xuyuanbao666.github.io/GitInk/?season=autumn&amp;hour=6.3) | [Winter · lanterns](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22) |
 | ![Autumn](docs/media/maple.jpg) | ![Winter](docs/media/moon.jpg) |
+
+## Share a flight
+
+[Launch above the temple](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=en) or [cruise by moonlight](https://xuyuanbao666.github.io/GitInk/?fly=1&season=winter&hour=22&lang=en). Add `fly=1` to any landscape URL to start automatically. Higher numbers select a one-based active week, capped at the last available peak. For a custom flight link, use **Share → Flight link**.
 
 ## Put the scroll on your GitHub profile
 
@@ -38,7 +42,7 @@ Download **Animated profile image** from the Share panel. Commit `gitink.svg` be
 For automatic refreshes, use the [complete workflow](docs/action.md). The Action renders the file. You decide whether to commit it.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v1.0.0
+- uses: xuyuanbao666/GitInk@v1.1.0
   with:
     user: ${{ github.repository_owner }}
     season: spring

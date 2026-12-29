@@ -5,6 +5,15 @@ const dialog = by('dialog'),
   inside = by('inside')
 export function panels(app) {
   let task = null
+  let objectURL
+  function clearPreview() {
+    const preview = by('saved-preview')
+    if (preview instanceof HTMLVideoElement) preview.pause()
+    if (objectURL) {
+      URL.revokeObjectURL(objectURL)
+      objectURL = null
+    }
+  }
   const dateOptions = (year) =>
     Array.from({ length: new Date().getUTCFullYear() - 2007 }, (_, j) => new Date().getUTCFullYear() - j)
       .map((y) => '<option' + (year === y ? ' selected' : '') + '>' + y + '</option>')
@@ -22,6 +31,7 @@ export function panels(app) {
   }
   dialog.addEventListener('close', () => {
     if (!dialog.open) {
+      clearPreview()
       task?.abort()
       task = null
     }
@@ -34,6 +44,7 @@ export function panels(app) {
     }
   })
   function pane(view, title, html) {
+    clearPreview()
     task?.abort()
     task = null
     by('clock').hidden = true
@@ -194,9 +205,9 @@ export function panels(app) {
       'export',
       t('export'),
       `<canvas id="preview" width="820" height="365"></canvas>
-    ${local ? '<p>' + t('onlyLocal') + '</p>' : '<div class="buttons">' + button('copyLink', 'link') + button('readme', 'github', l('个人主页', 'Profile README'), true) + '</div>'}
+    ${local ? '<p>' + t('onlyLocal') + '</p>' : '<div class="buttons">' + button('copyLink', 'link') + button('linkFly', 'sword', l('御剑链接', 'Flight link'), true) + button('readme', 'github', l('个人主页', 'Profile README'), true) + '</div>'}
     <section id="choices">
-      ${row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG') + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', t('clip')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
+      ${row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG' + (local ? '' : l(' · 含御剑链接二维码', ' · with flight QR'))) + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', t('clip')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
     </section>
     <div id="rendering" role="status" hidden><progress id="progress" max="1"></progress><span id="progressLabel"></span></div>`,
     )
@@ -227,13 +238,13 @@ export function panels(app) {
   }
   function showSnippet(which) {
     const local = app.profile.source === 'import',
-      link = which === 'link'
+      link = which === 'link' || which === 'linkFly'
     const text = link
-      ? shareURL(app.world, app.settings)
+      ? shareURL(app.world, app.settings, which === 'linkFly')
       : snippets(app.world, app.settings, local)[which]
     pane(
       'snippet',
-      link ? t('copyLink') : t('readme'),
+      link ? (which === 'linkFly' ? l('复制御剑链接', 'Copy flight link') : t('copyLink')) : t('readme'),
       `<p>${
         link
           ? l(
@@ -274,7 +285,7 @@ export function panels(app) {
     try {
       const { blob, name } = await artwork(
         app.world,
-        { ...app.settings },
+        { ...app.settings, imported: app.profile.source === 'import' },
         format,
         control.signal,
         (v) => {
@@ -291,6 +302,39 @@ export function panels(app) {
         `<p>${t('done')}</p><div class="buttons"><button id="again" class="btn">${icon('download')}${t('again')}</button>${button('export', 'back', t('back'), true)}</div>${format === 'card' ? row('readme', 'github', t('readmeSub')) : ''}`,
       )
       by('again').onclick = () => save(blob, name)
+      const isMovie = format === 'film'
+      const preview = document.createElement(isMovie ? 'video' : 'img')
+      preview.id = 'saved-preview'
+      if (isMovie) {
+        preview.controls = true
+        preview.playsInline = true
+        preview.preload = 'metadata'
+      } else preview.alt = t(format) + ' · ' + app.world.login
+      objectURL = URL.createObjectURL(blob)
+      preview.src = objectURL
+      inside.prepend(preview)
+      // Only a deliberate tap opens the system share sheet.
+      if (navigator.share && navigator.canShare && typeof File === 'function') {
+        const files = [new File([blob], name, { type: blob.type.split(';')[0] })]
+        if (navigator.canShare({ files })) {
+          const send = document.createElement('button')
+          send.type = 'button'
+          send.className = 'btn secondary'
+          send.innerHTML = icon('share') + t('share')
+          send.onclick = async () => {
+            try {
+              await navigator.share({ files, title: 'GitInk' })
+            } catch (err) {
+              if (err.name !== 'AbortError')
+                inside.querySelector('p').textContent = l(
+                  '系统分享不可用，请保存后分享。',
+                  'Save the file to share it manually.',
+                )
+            }
+          }
+          by('again').after(send)
+        }
+      }
     } catch (err) {
       if (control.signal.aborted) return
       label.textContent = err.message === 'notSupported' ? t('notSupported') : t('fail')
@@ -309,6 +353,7 @@ export function panels(app) {
     if (act === 'readme') return showSnippet('md')
     if (act === 'yaml') return showSnippet('yaml')
     if (act === 'copyLink') return showSnippet('link')
+    if (act === 'linkFly') return showSnippet('linkFly')
     if (act === 'copy') return copy(by('snippet').value)
     if (act === 'export') return exportsPanel()
     if (app.busy && ['story', 'saveData', 'jump', 'takeoff', 'export', 'readme'].includes(act)) return

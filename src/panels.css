@@ -163,6 +163,15 @@ h3 {
   border-radius: 12px;
   margin-bottom: 16px;
 }
+#saved-preview {
+  display: block;
+  margin: 0 auto 16px;
+  max-width: 100%;
+  max-height: 47dvh;
+  border-radius: 10px;
+  user-select: auto;
+  -webkit-touch-callout: default;
+}
 #rendering {
   display: flex;
   align-items: center;

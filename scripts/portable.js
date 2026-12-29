@@ -34,6 +34,7 @@ const licenses = await Promise.all(
   [
     'LICENSE',
     'public/three-LICENSE.txt',
+    'public/qr-LICENSE.txt',
     'public/fonts/Ink-OFL.txt',
     'public/fonts/Cormorant-OFL.txt',
   ].map((file) => readFile(file, 'utf8')),

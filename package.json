@@ -1,6 +1,6 @@
 {
   "name": "gitink",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Paint your GitHub contributions into a living Chinese landscape.",
   "license": "MIT",
   "private": true,
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.80",
+    "qrcode-generator": "2.0.4",
     "three": "0.187.0"
   },
   "devDependencies": {

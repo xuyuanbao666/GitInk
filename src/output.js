@@ -21,7 +21,7 @@ export function save(blob, name) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(link), 60000)
 }
-export function shareURL(world, settings) {
+export function shareURL(world, settings, flight = false) {
   const url = new URL(homepage)
   url.search = new URLSearchParams({
     user: world.login,
@@ -30,6 +30,7 @@ export function shareURL(world, settings) {
     hour: settings.hour.toFixed(1),
     lang: language(),
   })
+  if (flight) url.searchParams.set('fly', '1')
   return url.href
 }
 export function snippets(world, settings, local) {
@@ -53,7 +54,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v1.0.0
+      - uses: xuyuanbao666/GitInk@v1.1.0
         with:
           user: '${world.login}'
           year: '${world.year}'
@@ -86,7 +87,16 @@ export async function artwork(world, settings, format, signal, report) {
     const canvas = surface(w, h),
       ctx = canvas.getContext('2d')
     animate(ctx, src, world, settings, layout(world, w / h), 0)
-    if (format !== 'wall') inscription(ctx, w, h, world, settings)
+    if (format === 'poster') {
+      const { portrait } = await import('./art/portrait.js')
+      portrait(
+        ctx,
+        world,
+        settings,
+        settings.imported ? '' : shareURL(world, settings, true),
+        language() === 'zh',
+      )
+    } else if (format === 'card') inscription(ctx, w, h, world, settings)
     let blob = await imageBlob(canvas)
     let name = stem(world) + '-' + format + '.png'
     if (format === 'card') {
@@ -105,9 +115,10 @@ export function videoType() {
   if (!HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) return ''
   return (
     [
+      'video/mp4;codecs=avc1.4D4028',
+      'video/mp4;codecs=avc1.42E01F',
       'video/webm;codecs=vp9',
       'video/webm;codecs=vp8',
-      'video/mp4;codecs=avc1.42E01F',
       'video/mp4',
       'video/webm',
     ].find((m) => MediaRecorder.isTypeSupported(m)) || ''
@@ -124,6 +135,8 @@ async function movie(world, settings, signal, report) {
   const scratch = surface(w, h),
     paintCtx = scratch.getContext('2d', { alpha: false }),
     g = layout(world, w / h)
+  const incoming = surface(w, h),
+    incomingCtx = incoming.getContext('2d', { alpha: false })
   const cuts = [],
     chunks = []
   let recorder, stream
@@ -146,10 +159,10 @@ async function movie(world, settings, signal, report) {
       const z = 1.012 + Math.sin(pos * Math.PI) * 0.072
       animate(paintCtx, cut.image, world, cut.params, g, seconds)
       if (blend > 0 && idx < 3) {
+        animate(incomingCtx, next.image, world, next.params, g, seconds)
         paintCtx.globalAlpha = blend
-        paintCtx.drawImage(next.image, 0, 0)
+        paintCtx.drawImage(incoming, 0, 0)
         paintCtx.globalAlpha = 1
-        if (blend > 0.9) animate(paintCtx, null, world, next.params, g, seconds)
       }
       ctx.save()
       ctx.translate(w * (1 - z) * (0.34 + 0.32 * pos), h * (1 - z) * 0.54)

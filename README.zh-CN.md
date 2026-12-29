@@ -4,7 +4,7 @@
 
 **把一年的 GitHub 贡献画成山水，御剑飞过自己写下的每一周。**
 
-[**打开画卷 ↗**](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[English](README.md)　·　[放到 GitHub 主页](docs/action.md#将山河放上个人主页)　·　[下载单文件离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)
+[**打开画卷 ↗**](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[直接御剑](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=zh)　·　[English](README.md)　·　[放到 GitHub 主页](docs/action.md#将山河放上个人主页)　·　[下载单文件离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)
 
 <a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/passage.webp" alt="从一年的贡献记录，穿入春江、夏日云海、秋山与冬夜灯火" width="840"></a>
 
@@ -19,13 +19,17 @@
 1. 打开[码上山河](https://xuyuanbao666.github.io/GitInk/?lang=zh)，填入 GitHub 用户名并选择年份。手机点顶部放大镜。无需登录。
 2. 点击山峰查看对应的日期和贡献数，点左下角署名查看日历和最高峰。在空白处拖动手指，墨迹会顺着纸张慢慢洇开。
 3. 点击 **御剑飞行**。默认沿河巡航，切换山峰可以直接跳到对应河段。示例画卷的第二峰藏着一座云上灯桥。
-4. 回到画卷，点 **分享**。可以保存 4K 壁纸、手机海报、主页动图和年度短片。链接会重新查询公开数据，想保留今天的记录，可以在菜单里保存数据快照。
+4. 回到画卷，点 **分享**。可以保存 4K 壁纸、手机海报、主页动图和年度短片。公开数据生成的海报支持扫码直接御剑。本地导入的日历不加二维码。链接会重新查询公开数据，想保留今天的记录，可以在菜单里保存数据快照。
 
 | [春 · 江上飞花](https://xuyuanbao666.github.io/GitInk/?season=spring&amp;hour=16.8&amp;lang=zh) | [夏 · 碧水青峰](https://xuyuanbao666.github.io/GitInk/?season=summer&amp;hour=11&amp;lang=zh) |
 | --- | --- |
 | ![春日画卷](docs/media/spring.jpg) | ![夏日画卷](docs/media/summer.jpg) |
 | [秋 · 霜林初晓](https://xuyuanbao666.github.io/GitInk/?season=autumn&amp;hour=6.3&amp;lang=zh) | [冬 · 雪夜千灯](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=zh) |
 | ![秋日画卷](docs/media/maple.jpg) | ![冬夜画卷](docs/media/moon.jpg) |
+
+## 邀请朋友入画
+
+直接[飞到云端灯桥](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=zh)，或[沿着冬夜河道御剑](https://xuyuanbao666.github.io/GitInk/?fly=1&season=winter&hour=22&lang=zh)。在分享面板选择「御剑链接」可复制个人航线。链接中的 `fly=1` 表示从第一个活跃周出发，数字超过已有活跃周数量时从最后一峰起飞。
 
 ## 把山河挂到个人主页
 
@@ -38,7 +42,7 @@
 希望画卷每天更新，可以复制[完整工作流](docs/action.md#将山河放上个人主页)。渲染步骤如下。
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v1.0.0
+- uses: xuyuanbao666/GitInk@v1.1.0
   with:
     user: ${{ github.repository_owner }}
     season: spring
