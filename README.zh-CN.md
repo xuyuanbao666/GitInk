@@ -8,7 +8,7 @@
 
 <a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/passage.webp" alt="从一年的贡献记录，穿入春江、夏日云海、秋山与冬夜灯火" width="840"></a>
 
-[观看 24 秒有声短片](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk-Trailer.mp4)　·　[直接进入冬夜](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=zh)
+[观看 24 秒有声短片](https://xuyuanbao666.github.io/GitInk/film.html?lang=zh)　·　[直接进入冬夜](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=zh)
 
 </div>
 

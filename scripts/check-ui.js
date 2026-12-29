@@ -18,7 +18,9 @@ try {
   browser = await chromium.launch({
     ...options,
     headless: true,
-    args: process.env.CI ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : [],
+    args: process.env.CI
+      ? ['--enable-unsafe-swiftshader', '--disable-accelerated-2d-canvas', '--disable-gpu-compositing']
+      : [],
   })
   for (const entry of [
     { width: 1366, height: 768, lang: 'zh', url: origin },
@@ -32,10 +34,15 @@ try {
       locale: entry.lang,
       hasTouch: mobile,
       isMobile: mobile,
+      deviceScaleFactor: process.env.CI ? 0.75 : 1,
       offline: portable,
     })
     const errors = []
-    page.setDefaultTimeout(30000)
+    page.setDefaultTimeout(process.env.CI ? 90000 : 30000)
+    console.log('Checking', entry.width, entry.height, portable ? 'offline' : 'web')
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') console.error(msg.text().slice(0, 250))
+    })
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('request', (r) => {
       if (/^https?:/.test(r.url()) && !r.url().startsWith(origin)) errors.push(r.url())
@@ -79,6 +86,7 @@ try {
     assert(chooser.right <= fly.x + 1 || chooser.y >= fly.bottom - 1)
     if (!mobile && !portable) {
       await click('#share')
+      console.log('Rendering profile SVG')
       const download = page.waitForEvent('download')
       await click('[data-do="card"]')
       const svg = await readFile(await (await download).path(), 'utf8')
@@ -90,6 +98,7 @@ try {
         Boolean(document.createElement('canvas').getContext('webgl2')),
       )
       if (flight) {
+        console.log('Testing WebGL 2 controls')
         await click('#fly')
         await page.waitForSelector('#app.flying')
         await page.keyboard.down('ArrowRight')

@@ -11,13 +11,22 @@ import { riverBanks } from './banks.js'
 const yieldUI = () => globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0))
 
 export async function createFlight({ canvas, world, settings, onFocus, onError }) {
-  const high = settings.quality !== 'low'
+  let high = settings.quality !== 'low'
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: high,
     alpha: false,
     powerPreference: 'high-performance',
   })
+  const gl = renderer.getContext()
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const software = Boolean(
+    info &&
+    /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
+      gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+    ),
+  )
+  if (software) high = false
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(55, 1, 0.23, 2100)
   camera.layers.enable(1)
@@ -88,7 +97,7 @@ export async function createFlight({ canvas, world, settings, onFocus, onError }
         h = Math.max(1, height)
       const scale = Math.min(
         cap(dpr, 0.6, high ? 1.65 : 1.12),
-        Math.sqrt((high ? 2450000 : 819200) / (w * h)),
+        Math.sqrt((software ? 168000 : high ? 2450000 : 819200) / (w * h)),
       )
       renderer.setSize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), false)
       camera.aspect = w / h
@@ -178,7 +187,7 @@ export async function createFlight({ canvas, world, settings, onFocus, onError }
     if (renderer.extensions.has('KHR_parallel_shader_compile'))
       await renderer.compileAsync(scene, camera)
     if (renderer.getContext().isContextLost()) throw new Error('WebGL context lost during loading')
-    return { ...pilot, update, resize, renderStill, dispose }
+    return { ...pilot, update, resize, renderStill: software ? null : renderStill, dispose }
   } catch (error) {
     dispose()
     throw error

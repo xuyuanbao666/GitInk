@@ -8,7 +8,7 @@
 
 <a href="https://xuyuanbao666.github.io/GitInk/"><img src="docs/media/passage.webp" alt="A GitHub contribution calendar becomes a painted valley. A sword rider flies above the river, a mountaintop temple and a lantern-lit village." width="840"></a>
 
-[Watch the 24-second film with sound](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk-Trailer.mp4)　·　[Open a snowy night](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=en)
+[Watch the 24-second film with sound](https://xuyuanbao666.github.io/GitInk/film.html?lang=en)　·　[Open a snowy night](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=en)
 
 </div>
 

@@ -1,6 +1,6 @@
-import { t, l, fmt, by, daysLabel, countLabel, escapeText as safe } from './i18n.js'
+import { t, l, fmt, by, language, daysLabel, countLabel, escapeText as safe } from './i18n.js'
 import { icon } from './icons.js'
-import { artwork, codebase, save, shareURL, snippets, videoType } from './output.js'
+import { artwork, codebase, save, shareURL, snippets } from './output.js'
 const dialog = by('dialog'),
   inside = by('inside')
 export function panels(app) {
@@ -72,6 +72,17 @@ export function panels(app) {
       row('story', 'calendar', '@' + safe(app.profile.login) + ' · ' + app.profile.year) +
         row('reenter', 'search') +
         row('guide', 'help') +
+        (location.protocol === 'file:'
+          ? ''
+          : '<a class="row" href="./film.html?lang=' +
+            language() +
+            '" target="_blank" rel="noopener">' +
+            icon('film') +
+            '<span>' +
+            l('观看 24 秒短片', 'Watch the 24-second film') +
+            '</span>' +
+            icon('upRight') +
+            '</a>') +
         row('hide', 'hide') +
         toggle('motion', app.settings.reducedMotion) +
         toggle('economy', app.settings.quality === 'low') +

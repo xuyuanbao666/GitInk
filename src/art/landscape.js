@@ -290,7 +290,9 @@ export function paintBase(canvas, world, settings, geometry) {
   const { season, hour } = settings
   const g = geometry || layout(world, canvas.width / canvas.height)
   const { W, H, lake, sun } = g
-  const ctx = canvas.getContext('2d', { alpha: false })
+  // Tens of thousands of tiny paths draw faster with a CPU backing store,
+  // especially when a headless browser emulates a GPU. Only the final bitmap moves.
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
   ctx.save()
   ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0)
   ctx.lineJoin = 'round'
