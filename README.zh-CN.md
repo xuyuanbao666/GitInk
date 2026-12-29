@@ -63,7 +63,7 @@
 希望画卷每天更新，可以复制[完整工作流](docs/action.md#将山河放上个人主页)。渲染步骤如下。
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.3.0
+- uses: xuyuanbao666/GitInk@v2.3.1
   with:
     user: ${{ github.repository_owner }}
     style: ink

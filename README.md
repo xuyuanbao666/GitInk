@@ -77,7 +77,7 @@ Choose **Painting → Share → Animated profile image**, commit `gitink.svg` be
 For automatic updates, use the [complete workflow](docs/action.md). The Action renders the image. Your workflow decides whether to commit it. Switch `style` from `ink` (default) to `mineral` for blue and green washes.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.3.0
+- uses: xuyuanbao666/GitInk@v2.3.1
   with:
     user: ${{ github.repository_owner }}
     style: ink

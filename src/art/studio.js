@@ -100,6 +100,20 @@ function wash(ctx, from, w, h, f) {
   ctx.drawImage(from, 0, 0, w, h)
   ctx.restore()
 }
+function samePaint(frame, job) {
+  return (
+    frame?.image &&
+    frame.world === job.world &&
+    frame.image.width === job.w &&
+    frame.image.height === job.h &&
+    frame.settings.season === job.settings.season &&
+    frame.settings.hour === job.settings.hour &&
+    frame.settings.style === job.settings.style &&
+    frame.settings.quality === job.settings.quality &&
+    frame.settings.reducedMotion === job.settings.reducedMotion
+  )
+}
+
 export class Studio {
   constructor(canvas, updated, failed) {
     this.canvas = canvas
@@ -135,17 +149,39 @@ export class Studio {
   async flush() {
     if (this.busy || !this.next) return
     this.busy = true
-    let job = this.next
+    const job = this.next
     this.next = null
     try {
       const { world, settings, w, h, smooth, instant } = job
-      const image = await paint(world, settings, w, h)
+      // Do not re-render on landing if the paper already fits. One additional
+      // base layer keeps the recap and the full scroll interchangeable. The
+      // frame belongs to this world object only, never another month or login.
+      if (this.spare && this.spare.world !== world) {
+        this.spare.image.close?.()
+        this.spare = null
+      }
+      if (instant && samePaint(this, job)) {
+        this.updated(this)
+        return
+      }
+      const reuse = instant && samePaint(this.spare, job)
+      const image = reuse ? this.spare.image : await paint(world, settings, w, h)
+      if (reuse) this.spare = null
       if (this.next && !smooth) {
         image.close?.()
         return
       }
       this.from?.close?.()
-      this.from = this.image
+      this.from = null
+      if (
+        instant &&
+        this.image &&
+        this.world === world &&
+        (this.image.width !== w || this.image.height !== h)
+      ) {
+        this.spare?.image.close?.()
+        this.spare = { world, image: this.image, settings: this.settings }
+      } else this.from = this.image
       this.transition = instant || settings.reducedMotion ? 0 : smooth ? 1.26 : 0.98
       this.smooth = smooth
       this.blend = 0

@@ -196,15 +196,17 @@ function place(ctx, p, g, world, b) {
   if (world.repos.length > 0) {
     const villages = Math.min(2, Math.ceil(world.repos.length / 16))
     for (let i = 0; i < villages; i++) {
-      const point = flip ? 0.79 : 0.19
+      // Keep distant buildings clear of translucent flowers and branches.
+      const distance = i === 0 ? (skinny ? 0.385 : 0.288) : skinny ? 0.125 : 0.15
+      const point = flip ? 1 - distance : distance
       press(
         ctx,
         i === 0 ? 'village' : 'pavilion',
-        W * (point + (flip ? 1 : -1) * i * 0.135),
-        lake - H * (0.02 - 0.013 * i),
-        width * (0.46 + 0.1 * s.density - 0.14 * i),
+        W * point,
+        lake - H * (0.028 + 0.024 * i),
+        width * (0.4 + 0.1 * s.density - 0.14 * i),
         0,
-        0.51,
+        i === 0 ? 0.46 : 0.21,
         flip,
       )
     }

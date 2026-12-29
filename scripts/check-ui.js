@@ -283,6 +283,18 @@ try {
     await click('[data-month="0"]')
     assert.deepEqual(await summaryValues(), ['451', '20', '6'])
     if (!portable) assert(!new URL(page.url()).searchParams.has('month'))
+    const recapHeight = await page.locator('#painting').evaluate((c) => c.height)
+    await click('#openPainting')
+    await page.waitForFunction((h) => document.getElementById('painting').height !== h, recapHeight)
+    const restored = await page.evaluate(() => {
+      document.getElementById('readReview').click()
+      return document.getElementById('painting').height
+    })
+    assert.equal(
+      restored,
+      recapHeight,
+      'Recap did not restore at its original aspect ratio on the first frame',
+    )
     await click('#openPainting')
     await click('#peakPin')
     assert.match(await page.textContent('#peakValue'), /188/)
