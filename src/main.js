@@ -1,4 +1,5 @@
 import './panels.css'
+import './paper.css'
 import { demoProfile, loadProfile, parseProfile } from './data/index.js'
 import { createWorld, calendarSeal, chapter, clamp, seasonOf } from './world.js'
 import { icon, icons } from './icons.js'
@@ -25,6 +26,7 @@ const pref = (k, v) => {
 const qSeason = seasons.indexOf(query.get('season')),
   hour = Number(query.get('hour'))
 const opts = {
+  style: query.get('style') === 'mineral' ? 'mineral' : 'ink',
   season: qSeason < 0 ? 0 : qSeason,
   hour: query.has('hour') && Number.isFinite(hour) ? clamp(hour, 0, 23.9) : 16.8,
   quality:
@@ -87,11 +89,20 @@ const menu = panels(state)
 const studio = new Studio(canvas, ready, (e) => {
   console.error(e)
   root.classList.add('ready')
+  if (studio.image && studio.profile) {
+    state.profile = studio.profile
+    state.world = studio.world
+    state.selection = Math.max(state.world.maxIndex, 0)
+    Object.assign(opts, studio.settings)
+    sync(true)
+    lockData(false)
+  }
   status()
   toast(t('renderError'), 6000)
 })
 function ready(st) {
   if (st.world !== state.world) return
+  st.profile = state.profile
   root.classList.add('ready')
   by('warming').hidden = false
   if (!request) {
@@ -104,6 +115,16 @@ function ready(st) {
     queuedNotice = ''
   }
   initial = false
+  if (arrival && dialog.open) {
+    dialog.addEventListener(
+      'close',
+      () => {
+        if (arrival && studio.world === state.world) ready(studio)
+      },
+      { once: true },
+    )
+    return
+  }
   if (arrival && !request && !dialog.open) {
     const index = Math.min(arrival, st.world.peaks.length) - 1
     arrival = 0
@@ -196,6 +217,7 @@ function settingsIntoURL() {
     url.searchParams.set('user', state.profile.login)
     url.searchParams.set('year', state.profile.year)
   }
+  if (opts.style === 'mineral') url.searchParams.set('style', 'mineral')
   if (opts.season) url.searchParams.set('season', seasons[opts.season])
   if (Math.abs(opts.hour - 16.8) > 0.045) url.searchParams.set('hour', opts.hour.toFixed(1))
   if (query.has('lang') || pref('locale')) url.searchParams.set('lang', language())
@@ -207,6 +229,7 @@ function settingsIntoURL() {
 }
 function sync(updateSearch = false) {
   const w = state.world
+  root.dataset.style = opts.style
   by('owner').textContent = '@' + w.login
   by('summary').title = '@' + w.login + ' · ' + w.year + ' · ' + t('inspect')
   by('numbers').replaceChildren()
@@ -292,6 +315,7 @@ function updatePin() {
     'px'
   tag.hidden = false
   const p = w.peaks[idx]
+  by('backward').disabled = by('forward').disabled = w.peaks.length <= 1
   by('peakValue').textContent = countLabel(p.value)
   by('span').textContent = daysLabel(p.from, p.to)
   by('peakPin').title = by('span').textContent + ' · ' + countLabel(p.value)
@@ -299,6 +323,12 @@ function updatePin() {
   by('peakPin').setAttribute('aria-expanded', String(!flag.hidden))
 }
 function setting(which, yes) {
+  if (which === 'mineral') {
+    opts.style = yes ? 'mineral' : 'ink'
+    sync()
+    redraw({ smooth: true })
+    return
+  }
   if (which === 'motion') {
     pref('motion', yes ? '1' : '0')
     opts.reducedMotion = yes
@@ -372,6 +402,7 @@ function bind() {
       }),
   )
   by('time').onclick = () => {
+    by('toast').hidden = true
     const clock = by('clock')
     clock.hidden = !clock.hidden
     by('time').setAttribute('aria-expanded', String(!clock.hidden))

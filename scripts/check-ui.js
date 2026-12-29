@@ -7,6 +7,78 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
+// A blank canvas can return a 2D context. Sample a row of the scene to check for ink and movement.
+function readFlightFrame(canvas) {
+  const ctx = canvas.getContext('2d')
+  if (!(ctx instanceof CanvasRenderingContext2D)) throw new Error('Expected a Canvas 2D flight')
+  const { data } = ctx.getImageData(0, Math.floor(canvas.height / 2), canvas.width, 1)
+  return Array.from(new Uint32Array(data.buffer))
+}
+
+async function checkFlight(page, mobile) {
+  const press = (q) => (mobile ? page.locator(q).tap() : page.locator(q).click())
+  const sky = page.locator('#sky canvas')
+  const focus = page.locator('#flightFocus')
+  const pauseLabel = () => page.getAttribute('#fPause', 'aria-label')
+  console.log('Testing Canvas 2D flight')
+  await press('#fly')
+  await page.waitForSelector('#app.flying')
+  await sky.waitFor({ state: 'visible' })
+  const cruising = await sky.evaluate(readFlightFrame)
+  await page.waitForFunction((initial) => {
+    const canvas = document.querySelector('#sky canvas')
+    const ctx = canvas.getContext('2d')
+    const row = ctx.getImageData(0, Math.floor(canvas.height / 2), canvas.width, 1)
+    return new Uint32Array(row.data.buffer).some((v, i) => v !== initial[i])
+  }, cruising)
+  await page.keyboard.press('h')
+  assert(!(await page.locator('#flightbar').isVisible()))
+  assert(!(await page.locator('#steer').isVisible()))
+  await page.keyboard.press('h')
+  await page.keyboard.down('ArrowRight')
+  await page.waitForSelector('#auto[aria-pressed="false"]')
+  await page.keyboard.up('ArrowRight')
+  await press('#auto')
+  assert.equal(await page.getAttribute('#auto', 'aria-pressed'), 'true')
+  if (mobile) {
+    // Hold an off-centre touch until a frame processes the joystick input.
+    const stick = await page.locator('#steer').boundingBox()
+    assert(stick, 'Touch joystick missing')
+    const session = await page.context().newCDPSession(page)
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: stick.x + stick.width * 0.8, y: stick.y + stick.height / 2 }],
+    })
+    await page.waitForSelector('#auto[aria-pressed="false"]')
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await session.detach()
+    await press('#auto')
+    assert.equal(await page.getAttribute('#auto', 'aria-pressed'), 'true')
+  }
+  const playing = await pauseLabel()
+  await press('#fPause')
+  const paused = await pauseLabel()
+  assert.notEqual(paused, playing)
+  const initial = await focus.textContent()
+  const frame = await sky.evaluate(readFlightFrame)
+  assert(new Set(frame).size > 8, 'Flight canvas is blank')
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  )
+  assert.deepEqual(await sky.evaluate(readFlightFrame), frame, 'Flight moved while paused')
+  await press('#fnext')
+  assert.notEqual(await focus.textContent(), initial)
+  assert.notDeepEqual(await sky.evaluate(readFlightFrame), frame, 'Next peak did not repaint')
+  await press('#fprev')
+  assert.equal(await focus.textContent(), initial)
+  assert.equal(await pauseLabel(), paused)
+  await press('#fPause')
+  assert.equal(await pauseLabel(), playing)
+  await press('#land')
+  await page.waitForSelector('#painting:visible')
+  assert.equal(await sky.count(), 0)
+}
+
 const server = await preview({ preview: { host: '127.0.0.1', port: 4187, strictPort: true } })
 const origin = 'http://127.0.0.1:4187/'
 const installed = process.env.BROWSER_PATH
@@ -18,9 +90,7 @@ try {
   browser = await chromium.launch({
     ...options,
     headless: true,
-    args: process.env.CI
-      ? ['--enable-unsafe-swiftshader', '--disable-accelerated-2d-canvas', '--disable-gpu-compositing']
-      : [],
+    args: ['--disable-webgl', '--disable-gpu'],
   })
   for (const entry of [
     { width: 1366, height: 768, lang: 'zh', url: origin },
@@ -94,27 +164,7 @@ try {
       await page.locator('#saved-preview').evaluate((img) => img.decode())
       await click('#dismiss')
     }
-    if (portable || mobile) {
-      const flight = await page.evaluate(() =>
-        Boolean(document.createElement('canvas').getContext('webgl2')),
-      )
-      if (flight) {
-        console.log('Testing WebGL 2 controls')
-        await click('#fly')
-        await page.waitForSelector('#app.flying')
-        await page.keyboard.press('h')
-        assert(!(await page.locator('#steer').isVisible()))
-        await page.keyboard.press('h')
-        await page.keyboard.down('ArrowRight')
-        await page.waitForSelector('#auto[aria-pressed="false"]')
-        await page.keyboard.up('ArrowRight')
-        await click('#auto')
-        await click('#fPause')
-        await click('#land')
-        await page.waitForSelector('#painting:visible')
-        assert.equal(await page.locator('#sky canvas').count(), 0)
-      } else console.log('No WebGL2 on this runner, skipping interactive flight')
-    }
+    await checkFlight(page, mobile)
     await click('#more')
     const picker = page.waitForEvent('filechooser')
     await click('[data-do=import]')

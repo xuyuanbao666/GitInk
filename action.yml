@@ -18,6 +18,10 @@ inputs:
     description: Workspace-relative path ending in .svg or .png.
     required: false
     default: gitink.svg
+  style:
+    description: Use ink for ink wash or mineral for mineral colors.
+    required: false
+    default: ink
   season:
     description: Use spring, summer, autumn or winter.
     required: false
@@ -67,6 +71,7 @@ runs:
         GITINK_RUNTIME: ${{ steps.prepare.outputs.runtime }}
         GITINK_USER: ${{ inputs.user || github.repository_owner }}
         GITINK_YEAR: ${{ inputs.year }}
+        GITINK_STYLE: ${{ inputs.style }}
         GITINK_SEASON: ${{ inputs.season }}
         GITINK_HOUR: ${{ inputs.hour }}
         GITINK_OUTPUT: ${{ inputs.output }}
@@ -75,7 +80,7 @@ runs:
       run: |
         set -euo pipefail
         cd -- "${GITINK_RUNTIME:?}"
-        args=("--user=$GITINK_USER" "--season=$GITINK_SEASON" "--hour=$GITINK_HOUR" "--output=$GITINK_OUTPUT")
+        args=("--user=$GITINK_USER" "--style=$GITINK_STYLE" "--season=$GITINK_SEASON" "--hour=$GITINK_HOUR" "--output=$GITINK_OUTPUT")
         if [[ -n "$GITINK_YEAR" ]]; then args+=("--year=$GITINK_YEAR"); fi
         node cli/paint.js "${args[@]}"
         printf 'file=%s\n' "$GITINK_OUTPUT" >> "$GITHUB_OUTPUT"

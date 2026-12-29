@@ -16,7 +16,7 @@ English and Chinese issues and pull requests are welcome. 中文和英文都可�
 | `src/data` | Public calendar, schema validation, metadata, snapshot and caching |
 | `src/world.js` | Monday-based grouping and the reproducible mapping from calendar to peaks |
 | `src/art` | Paper, brushwork, animated water, weather, interactive ink and SVG export |
-| `src/flight` | Shared terrain, pilot, camera, water reflections, atmospheric shaders and procedural models |
+| `src/scroll` | 2D journey, layered scenery, calligraphic character, water reflections, plants and architecture |
 | `src/main.js`, `src/viewer.js`, `src/panels.js` | User interface, lifecycle and controls |
 | `src/i18n.js` | English and Chinese strings |
 | `cli/paint.js`, `action.yml` | Local rendering and GitHub Actions |

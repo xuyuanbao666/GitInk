@@ -1,0 +1,258 @@
+/* A light, narrow silk mount. Keep the painting visible behind the controls. */
+#app[data-style='ink'] {
+  --header-text: #222527;
+  --header-bg: #fffdf2ad;
+  --glass: #171e20c9;
+  --gold: #f4e6d1;
+  --accent: #ac3024;
+  --outline: #362c1f30;
+  --paper: #f9f6ee;
+  --text: #262825;
+  --c: #252b29;
+  --rice: #fffbf0;
+  --muted: #636661;
+  --fine: #31342d29;
+}
+#app[data-style='ink'].night {
+  --header-text: #fcf7ec;
+  --header-bg: #12202bb3;
+  --outline: #ede4d64a;
+}
+#app[data-style='ink'] .seasons button[aria-pressed='true'] {
+  background: var(--paper);
+  color: #202623;
+}
+#app[data-style='ink']:not(.night) #go {
+  background: #212726;
+}
+#app[data-style='ink']:not(.night) #go:hover {
+  background: #8c281e;
+}
+#app[data-style='ink'] #fly {
+  border-color: #9b3527;
+  background: #aa3225;
+}
+#app[data-style='ink'] #fly:hover {
+  background: #bb3725;
+  box-shadow: 0 6px 30px #a22b1b30;
+}
+#app[data-style='ink'] #shade {
+  background: linear-gradient(180deg, transparent 78%, #181c1c09 81%, #1217165a 92%, #0b101293);
+}
+#app[data-style='ink'].flying #shade {
+  background: linear-gradient(transparent 84%, #080c0b25 100%);
+}
+#app[data-style='ink'] .calligraphy {
+  font-size: min(6.3vw, 8.1dvh);
+  left: 6.75%;
+}
+#app[data-style='ink'] .btn:not(.secondary),
+#app[data-style='ink'] .setting[aria-checked='true'] i {
+  background: #26302d;
+}
+#app[data-style='ink'] .flightbtn,
+#app[data-style='ink'] .instrument,
+#app[data-style='ink'] #flightbar nav,
+#app[data-style='ink'] .seasons,
+#app[data-style='ink'] #share,
+#app[data-style='ink'] #fmode {
+  border-color: #f8eed366;
+  box-shadow: 0 2px 12px #18161718;
+}
+#app[data-style='ink'] #steer,
+#app[data-style='ink'] #boost {
+  background: #faf8ed55;
+  border-color: #2429225c;
+  color: #171c1e;
+  backdrop-filter: blur(6px);
+}
+#app[data-style='ink'] #knob {
+  background: #1920228a;
+  border-color: #ffffffa8;
+}
+#app[data-style='ink'].night #boost {
+  color: var(--rice);
+}
+#app[data-style='ink'] #boost:active {
+  background: var(--accent);
+  color: #fff;
+}
+#chapter {
+  position: absolute;
+  top: 17%;
+  left: 4.6%;
+  color: var(--header-text);
+  pointer-events: none;
+  text-shadow: 0 0 13px #f4f1deb0;
+}
+#chapter span {
+  font:
+    400 min(3.65vw, 6.2dvh)/1.06 Ink,
+    KaiTi,
+    serif;
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+}
+#chapter b {
+  writing-mode: vertical-rl;
+  font:
+    400 min(1.45vw, 2.65dvh)/1.1 Ink,
+    KaiTi,
+    serif;
+  position: absolute;
+  left: 95%;
+  bottom: 5%;
+  padding: 0.22em 0.15em;
+  color: #fff8e7;
+  background: #ac2b1e;
+  outline: 1px solid #f9ecce;
+  outline-offset: -3px;
+  transform: rotate(-3deg);
+  border-radius: 8% 2%;
+}
+.night #chapter {
+  text-shadow: 0 1px 4px #041019ad;
+}
+#app.clear #restore {
+  transition: opacity 0.41s 0.9s;
+  opacity: 0.06;
+}
+#app.clear #restore:hover,
+#app.clear #restore:focus-visible {
+  opacity: 0.89;
+  transition: none;
+}
+#app.clear #restore:focus:not(:focus-visible) {
+  opacity: 0.13;
+}
+@media (max-aspect-ratio: 3/4), (max-width: 720px) {
+  #chapter {
+    top: 15%;
+    left: 6%;
+  }
+  #app #source {
+    display: none;
+  }
+  #header .top-actions .compact {
+    min-width: 44px;
+    height: 44px;
+  }
+  #app.flying #flightbar nav .compact {
+    width: min(10vw, 44px);
+  }
+  #app.flying #flightbar nav {
+    margin-right: -4px;
+  }
+  #app.flying .instrument {
+    left: 46%;
+  }
+  #app.flying #steer {
+    bottom: calc(var(--bottom) + 69px);
+    width: clamp(65px, 19vw, 80px);
+    height: clamp(65px, 19vw, 80px);
+    backdrop-filter: none;
+    background: #f4efe539;
+  }
+  #app.flying #boost {
+    bottom: calc(var(--bottom) + 70px);
+    width: 54px;
+    height: 54px;
+    backdrop-filter: none;
+  }
+  #app.flying #fmode {
+    grid-column: 1/-1;
+    justify-self: center;
+    margin: 0 0 10px 12px;
+  }
+  #app.flying #knob {
+    width: 38px;
+    height: 38px;
+  }
+  #app.flying #chapter {
+    top: 14%;
+    left: 5%;
+  }
+  #app.flying #chapter span {
+    font-size: min(6.8vw, 4.4dvh);
+  }
+  #app.flying #chapter b {
+    font-size: min(3vw, 2.2dvh);
+  }
+  #app.flying #auto {
+    padding: 0 7px;
+  }
+  #app.flying #auto span {
+    font-size: 12px;
+  }
+  #chapter span {
+    font-size: min(7.6vw, 5.55dvh);
+  }
+  #chapter b {
+    font-size: min(3.43vw, 2.58dvh);
+  }
+  #app[data-style='ink'] .calligraphy {
+    font-size: min(10vw, 5.5dvh);
+  }
+  #app[data-style='ink'] #shade {
+    background: linear-gradient(#0000 70%, #080c0e95 92%, #101d20a8);
+  }
+  #app[data-style='ink'].flying #shade {
+    background: linear-gradient(#0000 75%, #08181936 100%);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #app[data-style='ink'] .calligraphy {
+    font-size: 8.1dvh;
+  }
+  #chapter {
+    top: 22%;
+  }
+  #app #clock,
+  #app.flying #clock {
+    width: 315px;
+    bottom: calc(50px + var(--bottom));
+    padding: 10px 15px 3px;
+  }
+  #clock .line {
+    font-size: 13px;
+  }
+  #clock #sunrise {
+    margin: 10px auto 4px;
+  }
+  #clock .parts {
+    margin-bottom: 1px;
+  }
+  #clock .setting {
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  #app.flying .instrument {
+    max-width: 225px;
+  }
+}
+#app.flying #clock:not([hidden]) ~ #toast {
+  display: none;
+}
+#fprev:disabled,
+#fnext:disabled,
+#forward:disabled,
+#backward:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+/* Empty space between the flight controls belongs to the drag surface. */
+#app.flying #dock {
+  pointer-events: none;
+}
+#app.flying #dock .seasons,
+#app.flying #fmode {
+  pointer-events: auto;
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  #app.flying #chapter {
+    top: max(22%, calc(var(--top) + 53px));
+  }
+  #app.flying #fmode {
+    margin: 0 0 0 auto;
+  }
+}

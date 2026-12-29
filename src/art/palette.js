@@ -1,3 +1,4 @@
+import { inkstone } from './inkstone.js'
 import { clamp } from '../world.js'
 
 const parse = (c) => parseInt(c.slice(1), 16)
@@ -194,7 +195,7 @@ function theme(season, phase) {
     night: phase === 3 ? 1 : 0,
   }
 }
-export function palette(season, hour) {
+export function palette(season, hour, style = 'ink') {
   const stops = [
     [0, 3],
     [4.5, 3],
@@ -214,5 +215,5 @@ export function palette(season, hour) {
   const p = theme(season, a),
     q = theme(season, b)
   for (const k of Object.keys(p)) p[k] = k === 'night' ? p[k] * (1 - t) + q[k] * t : mix(p[k], q[k], t)
-  return p
+  return style === 'mineral' ? p : inkstone(season, hour, p, mix)
 }

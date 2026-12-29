@@ -54,8 +54,12 @@ test('CLI is independent of cwd and reproduces an SVG frame as PNG from saved JS
   assert.equal(png.readUInt32BE(0), 0x89504e47)
   assert.equal(png.readUInt32BE(16), 720)
   assert.equal(png.readUInt32BE(20), 288)
-  run(['--json', 'profile.json', ...options, '--output', 'still.png'])
+  run(['--json', 'profile.json', ...options, '--style', 'ink', '--output', 'still.png'])
   assert.deepEqual(readFileSync(file('still.png')), png)
+  run(['--demo', ...options, '--style=mineral', '--output=mineral.png'], { action: true })
+  const mineral = readFileSync(file('mineral.png'))
+  assert.equal(mineral.readUInt32BE(0), 0x89504e47)
+  assert.ok(!mineral.equals(png), 'mineral should differ from the default ink painting')
 })
 
 test('a zero-contribution year renders without fake activity', (t) => {
@@ -80,6 +84,8 @@ test('bad input never clobbers an existing output', (t) => {
     ['--hour', '25'],
     ['--width', '4097'],
     ['--season', 'invalid'],
+    ['--style', 'invalid'],
+    ['--style='],
     ['--output', 'foo.txt'],
     ['--json', 'bad.json'],
     ['--json', 'bad.json', '--save-json', 'bad.json'],

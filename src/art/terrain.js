@@ -1,9 +1,11 @@
+import { inkPeak } from './wash.js'
 import { clamp } from '../world.js'
 import { mix } from './palette.js'
 
 // Each ridge has a broken silhouette, traversing veins, axe-cut rock faces and
 // moss dots. The ridges are painted from back to front and washed into the mist.
 export function rock(b, p, o, top, base, span, seedStyle, depth, snow, detail) {
+  if (p.inkWash) return inkPeak(b, p, o, top, base, span, seedStyle, depth, snow, detail)
   const { ctx, r, rand, pick, path, poly, dot, line, gradient, broken, rect } = b
   const { x, y } = top,
     h = base - y

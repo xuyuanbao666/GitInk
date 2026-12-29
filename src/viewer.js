@@ -3,6 +3,16 @@ import { icon } from './icons.js'
 import { clamp } from './world.js'
 import { save, imageBlob } from './output.js'
 
+const titles = {
+  river: '江上清风',
+  summit: '云桥飞渡',
+  gorge: '空谷飞泉',
+  hall: '松间听雨',
+  gate: '山门初晴',
+  town: '水村灯影',
+  pavilion: '柳岸归舟',
+  quiet: '空山无声',
+}
 export class Viewer {
   constructor(settings, toast, returnToPaint, hideUI) {
     this.opts = settings
@@ -35,7 +45,7 @@ export class Viewer {
     container.replaceChildren(canvas)
     container.hidden = false
     try {
-      const { createFlight } = await import('./flight/index.js')
+      const { createFlight } = await import('./scroll/index.js')
       if (ticket !== this.ticket) return
       const app = await createFlight({
         canvas,
@@ -57,15 +67,23 @@ export class Viewer {
       this.elapsed = 0
       this.lastUpdate = -1
       by('app').classList.add('flying')
-      by('fmode').hidden = by('flightbar').hidden = by('steer').hidden = by('boost').hidden = false
+      by('chapter').hidden =
+        by('fmode').hidden =
+        by('flightbar').hidden =
+        by('steer').hidden =
+        by('boost').hidden =
+          false
       by('painting').hidden = true
+      by('fprev').disabled = by('fnext').disabled = world.peaks.length <= 1
       this.resize()
       this.control(false)
       this.pause(false)
       this.flight.jumpTo(idx)
       this.step(0)
-      by('land').focus({ preventScroll: true })
-      this.toast(t(matchMedia('(pointer:coarse)').matches ? 'touchIntro' : 'intro'), 4200)
+      if (ticket !== this.ticket) return
+      if (document.activeElement?.matches('button:focus-visible'))
+        by('land').focus({ preventScroll: true })
+      if (!matchMedia('(pointer:coarse)').matches) this.toast(t('intro'), 2200)
     } catch (e) {
       if (ticket === this.ticket) this.fail(e)
     } finally {
@@ -93,7 +111,17 @@ export class Viewer {
     by('sky').replaceChildren()
     by('app').classList.remove('flying')
     by('painting').hidden = false
-    for (const id of ['flightbar', 'fmode', 'steer', 'boost', 'sky', 'clock', 'loading', 'toast'])
+    for (const id of [
+      'chapter',
+      'flightbar',
+      'fmode',
+      'steer',
+      'boost',
+      'sky',
+      'clock',
+      'loading',
+      'toast',
+    ])
       by(id).hidden = true
     by('fly').focus({ preventScroll: true })
     this.ended(this.focus ?? 0)
@@ -141,6 +169,12 @@ export class Viewer {
       if (this.elapsed - this.lastUpdate > 0.17 || advance === 0) {
         this.lastUpdate = this.elapsed
         const p = this.world.peaks[s.focus] || this.world.peaks[0]
+        if (by('sceneTitle').textContent !== titles[s.kind]) {
+          by('sceneTitle').textContent = titles[s.kind]
+          by('sceneMark').textContent = '春夏秋冬'[this.opts.season] + '卷'
+        }
+        if (by('sceneMark').textContent[0] !== '春夏秋冬'[this.opts.season])
+          by('sceneMark').textContent = '春夏秋冬'[this.opts.season] + '卷'
         by('flightFocus').textContent = this.world.empty
           ? l('空山', 'Quiet valley')
           : daysLabel(p.from, p.to) + ' · ' + fmt(p.value)
@@ -158,13 +192,16 @@ export class Viewer {
     }
   }
   jump(j) {
-    if (!this.flight) return
+    if (!this.flight || this.world.peaks.length <= 1) return
     this.flight.jumpTo(this.focus + j)
     this.lastUpdate = -1
     this.step(0)
   }
   async photo() {
-    if (!this.flight) return
+    if (!this.flight || this.saving) return
+    let still
+    this.saving = true
+    by('photo').disabled = true
     try {
       const canvas = by('sky').firstElementChild
       this.step(0)
@@ -187,11 +224,16 @@ export class Viewer {
           this.step(0)
         }
       }
+      if (shot !== canvas) still = shot
       const png = await imageBlob(shot)
       save(png, 'GitInk-' + this.world.login + '-flight-' + this.world.year + '.png')
       this.toast(t('captured'))
     } catch {
       this.toast(t('fail'))
+    } finally {
+      if (still) still.width = still.height = 1
+      this.saving = false
+      by('photo').disabled = false
     }
   }
   bind() {

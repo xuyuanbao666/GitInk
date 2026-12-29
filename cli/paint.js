@@ -17,7 +17,7 @@ const help = [
   'GitInk • 码上山河',
   '',
   '  npm run paint -- --user octocat --year 2024 --output gitink.svg',
-  '  npm run paint -- --demo --season winter --hour 20 --output winter.png',
+  '  npm run paint -- --demo --style mineral --season winter --hour 20 --output winter.png',
   '  npm run paint -- --json profile.json --width 3840 --height 2160 --output wall.png',
   '',
   '  -u, --user LOGIN     Public GitHub login, or a fallback name for a local file',
@@ -26,6 +26,7 @@ const help = [
   '      --json FILE      Read local daily counts, a saved profile or GitHub calendar HTML',
   '      --save-json FILE Save a reusable .json snapshot with the image',
   '  -o, --output FILE    Animated .svg or still .png (default gitink.svg)',
+  '      --style NAME     ink or mineral (default ink)',
   '      --season NAME    spring, summer, autumn or winter (default spring)',
   '      --hour NUMBER    Local scene hour, 0 through 24 (default 16.8)',
   '      --width PX       Image width, 320 through 4096 (default 1600)',
@@ -54,12 +55,14 @@ function dimensions(args) {
       'Choose a supported image size, up to 9 megapixels and between 0.45 and 3.25 in aspect ratio.',
     )
   }
+  const style = args.style ?? 'ink'
+  if (!['ink', 'mineral'].includes(style)) throw new Error('Choose ink or mineral for --style.')
   const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(args.season ?? 'spring')
   if (season < 0) throw new Error('Choose spring, summer, autumn or winter for --season.')
   const h = args.hour ?? '16.8'
   if (!/^\d{1,2}(?:\.\d+)?$/.test(h) || Number(h) > 24)
     throw new Error('Choose an hour between 0 and 24.')
-  return { width, height, settings: { season, hour: Number(h) } }
+  return { width, height, settings: { style, season, hour: Number(h) } }
 }
 
 async function readProfile(args) {
@@ -151,6 +154,7 @@ async function main() {
       json: { type: 'string' },
       'save-json': { type: 'string' },
       output: { type: 'string', short: 'o', default: 'gitink.svg' },
+      style: { type: 'string' },
       season: { type: 'string' },
       hour: { type: 'string' },
       width: { type: 'string' },

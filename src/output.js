@@ -30,6 +30,7 @@ export function shareURL(world, settings, flight = false) {
     hour: settings.hour.toFixed(1),
     lang: language(),
   })
+  if (settings.style === 'mineral') url.searchParams.set('style', 'mineral')
   if (flight) url.searchParams.set('fly', '1')
   return url.href
 }
@@ -54,10 +55,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v1.1.0
+      - uses: xuyuanbao666/GitInk@v2.0.0
         with:
           user: '${world.login}'
           year: '${world.year}'
+          style: ${settings.style === 'mineral' ? 'mineral' : 'ink'}
           season: ${seasons[settings.season]}
           hour: '${settings.hour.toFixed(1)}'
           output: gitink.svg

@@ -1,3 +1,5 @@
+import { drawPlace } from '../scroll/places.js'
+import { inkBanks } from './inkbanks.js'
 import { brushes } from './brush.js'
 import { objects } from './objects.js'
 import { palette, mix } from './palette.js'
@@ -95,7 +97,7 @@ function paintHeavens(b, p, g, world) {
     }
   }
   const { x, y, r: r0 } = sun
-  glow(x, y, r0 * 3.8, r0 * 3.4, p.sun2, 0.37)
+  glow(x, y, r0 * 3.8, r0 * 3.4, p.sun2, p.inkWash ? 0.068 : 0.37)
   glow(x, y, r0 * 1.54, r0 * 1.54, p.haze, 0.88)
   dot(x, y, r0, gradient(y - r0, 2 * r0, [p.sun, p.sun2]))
   for (let i = 0; i < 140; i++) {
@@ -157,15 +159,42 @@ function shore(b, p, o, g, world, season) {
             false,
           )
       }
-      if (j === 0 && side === 1 && world.longest > 1)
-        o.bridge(W * 0.289, y + 6, Math.min(W / 1460, 0.91) * 0.85)
+      if (j === 0 && side === 1 && world.longest > 1) {
+        const zx = Math.min(W / 1460, 0.91) * 0.85,
+          xx = W * 0.289
+        if (p.inkWash) {
+          ctx.save()
+          ctx.translate(xx, y + 1)
+          ctx.scale(zx * 0.46, zx * 0.46)
+          drawPlace(ctx, 'bridge', { palette: p, seed: world.seed, season, lit: lightCount > 0 })
+          ctx.restore()
+        } else o.bridge(xx, y + 1, zx)
+        const end = xx + 94 * zx
+        poly(
+          [
+            ...broken(end - 23 * zx, y, end + 45 * zx, y, 3.6, 4).map(([a, v], i) => [
+              a,
+              v - 5 * Math.sin((Math.PI * i) / 16),
+            ]),
+            [end + 45 * zx, y + 1],
+          ],
+          deep,
+        )
+        o.pine(end + 12 * zx, y - 4 * zx, 22 * zx, p.pine)
+      }
       if (j === 0 && side === -1 && buildings > 0) {
         let sx = W * (skinny ? 0.851 : 0.843),
           sy = bank[Math.round((((1 - sx / W) * W) / span) * 127)][1] + 4
         // A rocky spur supports the pagoda, never floating over a valley.
         let ledge = broken(sx - 61 * zoom, sy + 25, sx + 57 * zoom, sy + 18, 8, 5)
         poly([...ledge, [sx + 45 * zoom, y], [sx - 48 * zoom, y]], deep)
-        o.tower(sx, sy + 10, 0.84 * zoom, world.repos.length > 9 ? 5 : 3, lightCount > 0)
+        if (p.inkWash) {
+          ctx.save()
+          ctx.translate(sx, sy + 10)
+          ctx.scale(zoom * 0.418, zoom * 0.418)
+          drawPlace(ctx, 'pagoda', { palette: p, seed: world.seed, season, lit: lightCount > 0 })
+          ctx.restore()
+        } else o.tower(sx, sy + 10, 0.84 * zoom, world.repos.length > 9 ? 5 : 3, lightCount > 0)
         built++
         for (let m = 0; m < 9; m++)
           o.pine(
@@ -225,6 +254,7 @@ function shore(b, p, o, g, world, season) {
       span *= r(0.58, 0.76)
     }
   }
+  if (p.inkWash) return inkBanks(ctx, p, g, world, season)
   // Raised foreground with a flowering tree and old pine on opposite banks.
   for (const sign of [1, -1]) {
     const from = sign > 0 ? 0 : W,
@@ -257,18 +287,23 @@ function paintLake(b, p, g, canvas) {
     lake,
     W,
     H - lake,
-    gradient(lake, H - lake, [p.mist, mix(p.water, p.mist, 0.46), p.water, p.deep]),
+    gradient(lake, H - lake, [
+      p.mist,
+      mix(p.water, p.mist, 0.46),
+      p.water,
+      p.inkWash ? mix(p.water, p.deep, 0.42) : p.deep,
+    ]),
   )
   ctx.save()
   ctx.translate(0, lake * 1.39)
   ctx.scale(1, -0.39)
-  ctx.globalAlpha = 0.33
+  ctx.globalAlpha = p.inkWash ? 0.176 : 0.33
   const end = Math.floor((canvas.height * lake) / H)
   ctx.drawImage(canvas, 0, 0, canvas.width, end, 0, 0, W, lake)
   ctx.restore()
   const cx = sun.x
-  glow(cx, lake + 0.094 * H, sun.r * 1.86, H * 0.223, p.sun2, 0.3)
-  for (let j = 0; j < 2450; j++) {
+  glow(cx, lake + 0.094 * H, sun.r * 1.86, H * 0.223, p.sun2, p.inkWash ? 0.085 : 0.3)
+  for (let j = 0; j < (p.inkWash ? 630 : 2450); j++) {
     const t = rand() ** 1.52,
       y = lake + t * (H - lake),
       x = r(-62, W)
@@ -278,7 +313,7 @@ function paintLake(b, p, g, canvas) {
         : pick([p.mist, p.haze, p.pine, p.paper, p.water])
     line(x, y, x + r(1, 18 + t * 55), y, c, r(0.42, 1 + t * 1.8), r(0.08, 0.44))
   }
-  for (let j = 0; j < 320; j++) {
+  for (let j = 0; j < (p.inkWash ? 102 : 320); j++) {
     let t = rand(),
       w = r(3, 24) * (0.5 + t),
       x = cx + (rand() + rand() - 1) * sun.r * (t + 1.15),
@@ -297,7 +332,7 @@ export function paintBase(canvas, world, settings, geometry) {
   ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0)
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
-  const p = palette(season, hour)
+  const p = palette(season, hour, settings.style)
   const b = brushes(ctx, world.seed ^ 992)
   const o = objects(b, p, season)
   paintHeavens(b, p, g, world)

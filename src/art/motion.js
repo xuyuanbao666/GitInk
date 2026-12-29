@@ -1,5 +1,6 @@
 import { clamp, random, calendarSeal } from '../world.js'
 import { brushes } from './brush.js'
+import { drawJunk } from '../scroll/lake-life.js'
 import { palette, mix } from './palette.js'
 
 const tau = 2 * Math.PI,
@@ -62,6 +63,15 @@ function crane(b, p, x, y, s, angle, flap) {
 }
 function skiff(b, p, x, y, scale, t) {
   const { ctx, line, poly, oval, rect, glow, dot, path } = b
+  if (p.inkWash) {
+    ctx.save()
+    ctx.translate(x, y + 0.88 * Math.sin(t * 1.51))
+    ctx.rotate(0.011 * Math.sin(t * 1.44))
+    ctx.scale(0.76 * scale, 0.76 * scale)
+    drawJunk(ctx, { kind: 'fisher', palette: p, season: p.season, seed: 162 })
+    ctx.restore()
+    return { x, y }
+  }
   let c = p.ink,
     g = p.gold,
     red = '#bd432d',
@@ -250,7 +260,7 @@ function weather(b, p, world, g, settings, t) {
 }
 export function animate(ctx, source, world, settings, g, t, opts = {}) {
   const { W, H, lake, sun } = g
-  const p = palette(settings.season, settings.hour)
+  const p = palette(settings.season, settings.hour, settings.style)
   const b = brushes(ctx, world.seed + 8424),
     { glow, r, rand, line, oval, rect, dot } = b
   ctx.save()
@@ -357,8 +367,8 @@ export function animate(ctx, source, world, settings, g, t, opts = {}) {
 }
 
 export function inscription(ctx, w, h, world, settings, { title = true, signature = true } = {}) {
-  const p = palette(settings.season, settings.hour)
-  const ink = mix('#102f34', '#fceccd', p.night),
+  const p = palette(settings.season, settings.hour, settings.style)
+  const ink = p.inkWash ? (p.night > 0.57 ? '#fbf6e9' : '#191d1c') : mix('#102f34', '#fceccd', p.night),
     stamp = '#b83220'
   const size = Math.min(w * 0.063, h * 0.09),
     x = w * 0.075,
@@ -390,11 +400,11 @@ export function inscription(ctx, w, h, world, settings, { title = true, signatur
       name = '@' + world.login,
       num = world.year + '   /   ' + world.total.toLocaleString('en-US') + ' contributions'
     const fade = ctx.createLinearGradient(0, h * 0.78, 0, h)
-    fade.addColorStop(0, '#09202a00')
-    fade.addColorStop(1, '#061920dd')
+    fade.addColorStop(0, p.inkWash ? '#12161900' : '#09202a00')
+    fade.addColorStop(1, p.inkWash ? '#111819df' : '#061920dd')
     ctx.fillStyle = fade
     ctx.fillRect(0, h * 0.78, w, h * 0.22)
-    ctx.fillStyle = '#fff4d8'
+    ctx.fillStyle = p.inkWash ? '#fff9eb' : '#fff4d8'
     ctx.textBaseline = 'alphabetic'
     ctx.font = '600 ' + fs + 'px Cormorant, Georgia, serif'
     ctx.textAlign = 'left'

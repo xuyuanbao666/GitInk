@@ -95,6 +95,7 @@ export function panels(app) {
             icon('upRight') +
             '</a>') +
         row('hide', 'hide') +
+        toggle('mineral', app.settings.style === 'mineral') +
         toggle('motion', app.settings.reducedMotion) +
         toggle('economy', app.settings.quality === 'low') +
         row('import', 'file', t('importTip')) +
@@ -114,7 +115,7 @@ export function panels(app) {
       <h3>${l('读画', 'Reading the painting')}</h3>
       <p>${l('每个有贡献的自然周化作一座主峰，按时间自左至右排列。周总量的平方根决定基础峰高，透视和遮挡会改变视觉高度。连日活跃会在高峰间引出瀑布。年末或截点前的空白越长，山雾越浓。远山与松林是画面衬景。', 'Each active Monday–Sunday week becomes a peak, in date order. Its base height follows the square root of its contribution count. Perspective alters the apparent height. Streaks feed waterfalls on taller peaks. A long quiet spell at the end of the calendar deepens the mist. Background hills are decorative.')}</p>
       <p>${l('公开仓库为村舍与楼阁，已知的星标和公开发布为夜空添星、点灯。为留出画面空间，房舍、星光和灯火有数量上限。仓库资料以查询时为准，历史年份仅切换贡献日历。', 'Public repositories bring buildings, stars appear in the night sky, and known releases light lanterns. Counts have visual caps. Repository metadata is current at lookup time, even for historical calendars.')}</p>
-      <p>${l('用手指或鼠标在绢面上拖出墨迹。点击时辰可跟随本地季节，也能开启四季轮转。御剑进入沿河谷重构的三维世界。按 H 隐藏界面，再按一次恢复。', 'Drag to trail ink on the paper. Follow your local time or watch the seasons turn. Fly through a 3D reimagining of your peaks. H hides or shows controls.')}</p>
+      <p>${l('用手指或鼠标在绢面上拖出墨迹。点击时辰可跟随本地季节，也能开启四季轮转。沿着同一份日历御剑游历横向水墨长卷。按 H 隐藏界面，再按一次恢复。', 'Drag to trail ink on the paper. Follow your local time or watch the seasons turn. Fly across a handscroll of your active weeks. H hides or shows controls.')}</p>
       <h3>${l('数据与隐私', 'Data and privacy')}</h3>
       <p>${t('privacy')} ${t('onlyLocal')}</p>
       <p>${l('本地缓存最多 16 份日历，1 小时内复用。公开日历仅反映 GitHub 对外展示的贡献，平台可能计入匿名私有贡献。', 'The 16 most recent calendars can be reused for an hour. Public GitHub counts can include anonymized private contributions.')} <a target="_blank" rel="noreferrer" href="${codebase}/blob/main/docs/data.md">${l('数据说明', 'Details')} ↗</a></p>
@@ -128,7 +129,7 @@ export function panels(app) {
       `<p>${l('飞剑默认沿河道自动巡航，每一段旅程对应一周。拖动屏幕或使用方向键进入手动飞行，松手后仍向前滑行。', 'Cruise follows the river through each week. Drag or use the arrow keys to take control. The sword keeps gliding when you let go.')}</p>
     ${[
       ['W S / ↑ ↓', l('升高、降低', 'Ascend / descend')],
-      ['A D / ← →', l('左转、右转', 'Turn left / right')],
+      ['A D / ← →', l('向左、向右', 'Fly left / right')],
       ['Shift', t('boost')],
       ['R', t('switchMode')],
       ['[  ]', l('切换山峰', 'Jump between peaks')],
@@ -371,7 +372,7 @@ export function panels(app) {
       hide()
       return
     }
-    if (act === 'motion' || act === 'economy') {
+    if (act === 'mineral' || act === 'motion' || act === 'economy') {
       const val = node.getAttribute('aria-checked') !== 'true'
       node.setAttribute('aria-checked', String(val))
       app.setting(act, val)

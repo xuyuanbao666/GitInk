@@ -48,7 +48,13 @@ export function paint(world, settings, w, h) {
     if (!worker) return fallback()
     const id = ++serial
     work.set(id, { resolve, fallback })
-    worker.postMessage({ id, world, settings: { season: settings.season, hour: settings.hour }, w, h })
+    worker.postMessage({
+      id,
+      world,
+      settings: { season: settings.season, hour: settings.hour, style: settings.style },
+      w,
+      h,
+    })
   })
 }
 
