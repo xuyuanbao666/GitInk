@@ -1,0 +1,21 @@
+name: Bug report / 问题反馈
+description: Help reproduce a calendar, export, or flight issue / 帮助复现问题
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction / 复现步骤
+      description: Try the bundled example where possible. Do not attach credentials or private data.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed result / 预期与实际结果
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS and device / 浏览器、系统和设备
+      placeholder: Edge on Windows, desktop, reduced motion off

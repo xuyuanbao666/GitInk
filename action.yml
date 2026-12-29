@@ -1,0 +1,81 @@
+name: GitInk
+description: Paint a public GitHub contribution calendar as an animated SVG or a PNG landscape.
+author: xuyuanbao666
+branding:
+  icon: feather
+  color: green
+
+inputs:
+  user:
+    description: GitHub login. Defaults to the repository owner.
+    required: false
+    default: ''
+  year:
+    description: Calendar year. Defaults to the current UTC year.
+    required: false
+    default: ''
+  output:
+    description: Workspace-relative path ending in .svg or .png.
+    required: false
+    default: gitink.svg
+  season:
+    description: Use spring, summer, autumn or winter.
+    required: false
+    default: spring
+  hour:
+    description: Local scene hour from 0 through 24, including fractional hours.
+    required: false
+    default: '16.8'
+  token:
+    description: Optional read token for public repository metadata on GitHub GraphQL.
+    required: false
+    default: ''
+
+outputs:
+  file:
+    description: Workspace-relative path of the generated image.
+    value: ${{ steps.paint.outputs.file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '24'
+        package-manager-cache: false
+
+    - name: Install the pinned GitInk renderer in runner temp
+      id: prepare
+      shell: bash
+      run: |
+        set -euo pipefail
+        runtime="$(mktemp -d "${RUNNER_TEMP:?}/gitink-XXXXXXXX")"
+        cd -- "${GITHUB_ACTION_PATH:?}"
+        cp package.json package-lock.json "$runtime/"
+        cp -R src cli "$runtime/"
+        mkdir "$runtime/public"
+        cp -R public/fonts "$runtime/public/"
+        cd -- "$runtime"
+        npm ci --ignore-scripts --omit=dev --include=optional --no-audit --no-fund
+        printf 'runtime=%s\n' "$runtime" >> "$GITHUB_OUTPUT"
+
+    - name: Paint the profile
+      id: paint
+      shell: bash
+      env:
+        GITINK_RUNTIME: ${{ steps.prepare.outputs.runtime }}
+        GITINK_USER: ${{ inputs.user || github.repository_owner }}
+        GITINK_YEAR: ${{ inputs.year }}
+        GITINK_SEASON: ${{ inputs.season }}
+        GITINK_HOUR: ${{ inputs.hour }}
+        GITINK_OUTPUT: ${{ inputs.output }}
+        GITINK_TOKEN: ${{ inputs.token }}
+        GITINK_IN_ACTION: 'true'
+      run: |
+        set -euo pipefail
+        cd -- "${GITINK_RUNTIME:?}"
+        args=("--user=$GITINK_USER" "--season=$GITINK_SEASON" "--hour=$GITINK_HOUR" "--output=$GITINK_OUTPUT")
+        if [[ -n "$GITINK_YEAR" ]]; then args+=("--year=$GITINK_YEAR"); fi
+        node cli/paint.js "${args[@]}"
+        printf 'file=%s\n' "$GITINK_OUTPUT" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,334 @@
+import { t, l, fmt, by, daysLabel, countLabel, escapeText as safe } from './i18n.js'
+import { icon } from './icons.js'
+import { artwork, codebase, save, shareURL, snippets, videoType } from './output.js'
+const dialog = by('dialog'),
+  inside = by('inside')
+export function panels(app) {
+  let task = null
+  const dateOptions = (year) =>
+    Array.from({ length: new Date().getUTCFullYear() - 2007 }, (_, j) => new Date().getUTCFullYear() - j)
+      .map((y) => '<option' + (year === y ? ' selected' : '') + '>' + y + '</option>')
+      .join('')
+  const row = (key, glyph, sub = '', txt = t(key)) =>
+    `<button class="row" data-do="${key}">${icon(glyph)}<span>${txt}${sub ? '<small>' + sub + '</small>' : ''}</span>${icon('right')}</button>`
+  const toggle = (key, checked) =>
+    `<button class="setting" role="switch" data-do="${key}" aria-checked="${checked}"><span>${t(key)}<small>${t(key + 'Text')}</small></span><i></i></button>`
+  const button = (key, glyph, label, secondary = false) =>
+    `<button class="btn ${secondary ? 'secondary' : ''}" data-do="${key}">${icon(glyph)}${label ?? t(key)}</button>`
+  const hide = () => {
+    task?.abort()
+    task = null
+    dialog.close()
+  }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) {
+      task?.abort()
+      task = null
+    }
+  })
+  by('dismiss').onclick = hide
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) {
+      const r = dialog.getBoundingClientRect()
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) hide()
+    }
+  })
+  function pane(view, title, html) {
+    task?.abort()
+    task = null
+    by('clock').hidden = true
+    by('time').setAttribute('aria-expanded', 'false')
+    app.viewer.release()
+    dialog.dataset.view = view
+    by('heading').textContent = title
+    inside.innerHTML = html
+    dialog.scrollTop = 0
+    if (!dialog.open) dialog.showModal()
+    by('dismiss').focus({ preventScroll: true })
+  }
+  function editor() {
+    pane(
+      'editor',
+      t('reenter'),
+      `<form id="editor">
+      <input type="text" maxlength="80" value="${safe(by('login').value)}" autocapitalize="none" spellcheck="false" aria-label="GitHub username" placeholder="GitHub" required>
+      <select aria-label="${t('year')}">${dateOptions(+by('year').value)}</select>
+      <button class="btn" type="submit">${t('paint')}</button>
+    </form><p>${t('privacy')}</p>${row('import', 'file', t('importTip'))}${row('reset', 'peak')}`,
+    )
+    const form = by('editor')
+    form.elements[0].focus()
+    form.elements[0].select()
+    form.onsubmit = (e) => {
+      e.preventDefault()
+      hide()
+      app.query(form.elements[0].value, +form.elements[1].value)
+    }
+  }
+  function options() {
+    pane(
+      'options',
+      t('options'),
+      row('story', 'calendar', '@' + safe(app.profile.login) + ' · ' + app.profile.year) +
+        row('reenter', 'search') +
+        row('guide', 'help') +
+        row('hide', 'hide') +
+        toggle('motion', app.settings.reducedMotion) +
+        toggle('economy', app.settings.quality === 'low') +
+        row('import', 'file', t('importTip')) +
+        row('saveData', 'download', t('saveTip')) +
+        row('reset', 'peak') +
+        `<a class="row" target="_blank" rel="noreferrer" href="${codebase}">${icon('github')}<span>GitInk · GitHub</span>${icon('upRight')}</a>`,
+    )
+    if (app.busy)
+      for (const item of inside.querySelectorAll('[data-do=story],[data-do=saveData]'))
+        item.disabled = true
+  }
+  function guide() {
+    pane(
+      'guide',
+      t('guide'),
+      `<p>${l('填入 GitHub 用户名，选择年份，画一卷自己的山河。选择山峰可看到对应的一周，点左下角的署名能逐日查看。', 'Choose a GitHub username and year. Select a peak for its week, or open the signature for the daily calendar.')}</p>
+      <h3>${l('读画', 'Reading the painting')}</h3>
+      <p>${l('每个有贡献的自然周化作一座主峰，按时间自左至右排列。周总量的平方根决定基础峰高，透视和遮挡会改变视觉高度。连日活跃会在高峰间引出瀑布。年末或截点前的空白越长，山雾越浓。远山与松林是画面衬景。', 'Each active Monday–Sunday week becomes a peak, in date order. Its base height follows the square root of its contribution count. Perspective alters the apparent height. Streaks feed waterfalls on taller peaks. A long quiet spell at the end of the calendar deepens the mist. Background hills are decorative.')}</p>
+      <p>${l('公开仓库为村舍与楼阁，已知的星标和公开发布为夜空添星、点灯。为留出画面空间，房舍、星光和灯火有数量上限。仓库资料以查询时为准，历史年份仅切换贡献日历。', 'Public repositories bring buildings, stars appear in the night sky, and known releases light lanterns. Counts have visual caps. Repository metadata is current at lookup time, even for historical calendars.')}</p>
+      <p>${l('用手指或鼠标在绢面上拖出墨迹。点击时辰可跟随本地季节，也能开启四季轮转。御剑进入沿河谷重构的三维世界。按 H 隐藏界面，再按一次恢复。', 'Drag to trail ink on the paper. Follow your local time or watch the seasons turn. Fly through a 3D reimagining of your peaks. H hides or shows controls.')}</p>
+      <h3>${l('数据与隐私', 'Data and privacy')}</h3>
+      <p>${t('privacy')} ${t('onlyLocal')}</p>
+      <p>${l('本地缓存最多 16 份日历，1 小时内复用。公开日历仅反映 GitHub 对外展示的贡献，平台可能计入匿名私有贡献。', 'The 16 most recent calendars can be reused for an hour. Public GitHub counts can include anonymized private contributions.')} <a target="_blank" rel="noreferrer" href="${codebase}/blob/main/docs/data.md">${l('数据说明', 'Details')} ↗</a></p>
+      <div class="buttons">${button('reenter', 'edit')}${button('options', 'menu', t('options'), true)}</div>`,
+    )
+  }
+  function controls() {
+    pane(
+      'flight',
+      t('control'),
+      `<p>${l('飞剑默认沿河道自动巡航，每一段旅程对应一周。拖动屏幕或使用方向键进入手动飞行，松手后仍向前滑行。', 'Cruise follows the river through each week. Drag or use the arrow keys to take control. The sword keeps gliding when you let go.')}</p>
+    ${[
+      ['W S / ↑ ↓', l('升高、降低', 'Ascend / descend')],
+      ['A D / ← →', l('左转、右转', 'Turn left / right')],
+      ['Shift', t('boost')],
+      ['R', t('switchMode')],
+      ['[  ]', l('切换山峰', 'Jump between peaks')],
+      ['Space', t('pause')],
+      ['C', t('photo')],
+      ['H', t('hide')],
+      ['Esc', t('land')],
+    ]
+      .map(([k, v]) => '<div class="keyrow"><kbd>' + k + '</kbd><span>' + v + '</span></div>')
+      .join('')}
+    <p>${l('手机可拖动左侧摇杆，按住右侧双箭头加速。轻触上方箭头寻峰。', 'On touchscreens, drag the left stick and hold the double arrow to accelerate. Use the top arrows to visit peaks.')}</p>
+    <div class="buttons">${button('hide', 'hide')}${button('sound', app.nature.active ? 'sound' : 'muted', t('atmosphere'), true)}</div>`,
+    )
+  }
+  function story() {
+    const w = app.world,
+      p = app.profile
+    const weatherInfo =
+      p.source === 'import' ? t('local') : p.source === 'snapshot' ? t('example') : safe(p.source)
+    const peakLabel = (i) =>
+      daysLabel(w.peaks[i].from, w.peaks[i].to) + ' · ' + countLabel(w.peaks[i].value)
+    const highlight = w.busiest ? w.busiest.date + ' · ' + countLabel(w.busiest.count) : t('empty')
+    const start = (new Date(p.days[0]?.date || w.year + '-01-01').getUTCDay() + 6) % 7
+    const daily = p.days
+      .map((d) => {
+        let level = d.count ? Math.sqrt(d.count / w.busiest.count) : 0
+        const tip = d.date + ' · ' + countLabel(d.count)
+        return `<span data-day="${tip}" title="${tip}" class="${level === 1 ? 'record' : level ? 'active' : ''}" style="opacity:${level ? 0.23 + 0.77 * level : 1}"></span>`
+      })
+      .join('')
+    const monthKeys = w.peaks
+      .map(
+        (p, i) =>
+          '<option value="' +
+          i +
+          '"' +
+          (app.selection === i ? ' selected' : '') +
+          '>' +
+          peakLabel(i) +
+          (i === w.maxIndex ? ' · ' + t('focus') : '') +
+          '</option>',
+      )
+      .join('')
+    pane(
+      'story',
+      '@' + p.login + '  ·  ' + p.year,
+      `<div class="metrics">
+    ${[
+      [fmt(w.total), w.total === 1 ? l('次贡献', 'contribution') : t('contrib')],
+      [w.active, w.active === 1 ? l('活跃日', 'active day') : t('active')],
+      [w.longest, t('streak')],
+    ]
+      .map(([n, s]) => '<span><b>' + n + '</b>' + s + '</span>')
+      .join('')}</div>
+    <div id="cal" role="img" aria-label="${t('story')}">${'<span class="blank"></span>'.repeat(start) + daily}</div>
+    <div id="detailDay">${highlight}</div>
+    ${w.empty ? '' : `<h3>${t('peaks')} · ${w.peaks.length}</h3><select id="weekSelect" aria-label="${t('peaks')}">${monthKeys}</select><div class="buttons">${button('jump', 'peak', t('seePeak')) + button('takeoff', 'sword', t('flightFrom'), true)}</div>`}
+    ${p.repos.length ? `<details><summary>${t('repos')} · ${p.repos.length}${p.stars == null ? '' : '　☆ ' + fmt(p.stars)}</summary><div id="repoList">${p.repos.map((r) => '<a href="https://github.com/' + encodeURIComponent(p.login) + '/' + encodeURIComponent(r.name) + '" target="_blank" rel="noreferrer"><span>' + safe(r.name) + '</span><small>☆ ' + fmt(r.stars) + '</small></a>').join('')}</div></details>` : ''}
+    <p>${t('source')} · ${weatherInfo} ${p.cached ? '(' + t('cache') + ')' : ''} · ${t('upto')} ${safe(p.through)}<br>
+    ${p.stale ? '<strong>' + t('stale') + '</strong><br>' : ''}
+    ${p.warnings?.includes('REPOS_UNAVAILABLE') ? l('仓库信息暂不可用，已保留贡献日历。', 'Repository data unavailable. Calendar only.') : p.warnings?.includes('REPOS_TRUNCATED') ? l('只展示最近更新的 100 个仓库。', 'Showing the 100 most recently updated repositories.') : ''}
+    ${p.warnings?.includes('RELEASES_PARTIAL') ? l('仅统计部分仓库的公开发布。', 'Release coverage is partial.') : ''}</p>
+    <div class="buttons">${p.source === 'import' ? '' : button('updated', 'refresh')}${button('saveData', 'download', t('saveData'), true)}</div>`,
+    )
+    const showDay = (e) => {
+      by('detailDay').textContent = e.target.dataset.day || highlight
+    }
+    by('cal').onpointerover = by('cal').onclick = showDay
+    by('cal').onpointerleave = () => (by('detailDay').textContent = highlight)
+  }
+  function exportsPanel() {
+    const local = app.profile.source === 'import'
+    pane(
+      'export',
+      t('export'),
+      `<canvas id="preview" width="820" height="365"></canvas>
+    ${local ? '<p>' + t('onlyLocal') + '</p>' : '<div class="buttons">' + button('copyLink', 'link') + button('readme', 'github', l('个人主页', 'Profile README'), true) + '</div>'}
+    <section id="choices">
+      ${row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG') + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', t('clip')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
+    </section>
+    <div id="rendering" role="status" hidden><progress id="progress" max="1"></progress><span id="progressLabel"></span></div>`,
+    )
+    const c = by('preview'),
+      painting = by('painting')
+    c.width = 840
+    c.height = Math.round((840 * painting.height) / painting.width)
+    const ctx = c.getContext('2d')
+    ctx.drawImage(painting, 0, 0, c.width, c.height)
+  }
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text)
+      if (by('copyState')) by('copyState').textContent = t('copied')
+    } catch {
+      const area = by('snippet')
+      if (!area) return
+      area.focus()
+      area.select()
+      try {
+        if (document.execCommand('copy')) {
+          if (by('copyState')) by('copyState').textContent = t('copied')
+          return
+        }
+      } catch {}
+      by('copyState').textContent = t('copyFail')
+    }
+  }
+  function showSnippet(which) {
+    const local = app.profile.source === 'import',
+      link = which === 'link'
+    const text = link
+      ? shareURL(app.world, app.settings)
+      : snippets(app.world, app.settings, local)[which]
+    pane(
+      'snippet',
+      link ? t('copyLink') : t('readme'),
+      `<p>${
+        link
+          ? l(
+              '链接包含用户名、年份、季节和时辰。对方打开时会重新读取公开数据，画面可能随贡献变化。',
+              'The link includes the user, year, season and time. Its data can change on the next visit.',
+            )
+          : which === 'md'
+            ? l(
+                '下载 gitink.svg，放到个人主页仓库根目录，再把下方代码贴进 README.md。',
+                'Download gitink.svg into your profile repository root and add this to README.md.',
+              )
+            : l(
+                '将以下内容保存为个人主页仓库的 .github/workflows/gitink.yml。工作流需要写入图片的权限，每日刷新所选年份。',
+                'Save as .github/workflows/gitink.yml in your profile repository. The workflow needs write access to refresh the selected year daily.',
+              )
+      }</p>
+      <textarea readonly rows="${which === 'yaml' ? 9 : 4}" id="snippet" aria-label="${which}"></textarea>
+      <div id="copyState" role="status"></div>
+      <div class="buttons">${button('copy', 'copy') + button('export', 'back', t('back'), true)}</div>
+      ${which === 'md' ? row('card', 'download', 'gitink.svg') + (local ? '' : row('yaml', 'refresh', 'GitHub Actions', l('自动更新', 'Set up updates'))) : ''}
+      ${which === 'yaml' ? row('readme', 'code', 'README.md') : ''}
+      <div id="rendering" role="status" hidden><progress id="progress" max="1"></progress><span id="progressLabel"></span></div>`,
+    )
+    by('snippet').value = text
+    if (link) copy(text)
+  }
+  async function render(format) {
+    if (task) return
+    const control = new AbortController()
+    task = control
+    const label = by('progressLabel'),
+      bar = by('progress'),
+      status = by('rendering')
+    const buttons = [...inside.querySelectorAll('button')]
+    buttons.forEach((b) => (b.disabled = true))
+    status.hidden = false
+    status.scrollIntoView({ block: 'nearest' })
+    try {
+      const { blob, name } = await artwork(
+        app.world,
+        { ...app.settings },
+        format,
+        control.signal,
+        (v) => {
+          bar.value = v
+          label.textContent =
+            (format === 'film' ? t('record') : t('prepare')) + ' ' + Math.round(v * 100) + '%'
+        },
+      )
+      if (control.signal.aborted) return
+      save(blob, name)
+      pane(
+        'complete',
+        name,
+        `<p>${t('done')}</p><div class="buttons"><button id="again" class="btn">${icon('download')}${t('again')}</button>${button('export', 'back', t('back'), true)}</div>${format === 'card' ? row('readme', 'github', t('readmeSub')) : ''}`,
+      )
+      by('again').onclick = () => save(blob, name)
+    } catch (err) {
+      if (control.signal.aborted) return
+      label.textContent = err.message === 'notSupported' ? t('notSupported') : t('fail')
+      bar.hidden = true
+      console.warn('Export failed', err)
+    } finally {
+      if (task === control) task = null
+      buttons.forEach((b) => (b.disabled = false))
+    }
+  }
+  inside.addEventListener('click', (e) => {
+    const node = e.target.closest('[data-do]')
+    if (!node || node.disabled) return
+    const act = node.dataset.do
+    if (['wall', 'poster', 'card', 'film'].includes(act)) return render(act)
+    if (act === 'readme') return showSnippet('md')
+    if (act === 'yaml') return showSnippet('yaml')
+    if (act === 'copyLink') return showSnippet('link')
+    if (act === 'copy') return copy(by('snippet').value)
+    if (act === 'export') return exportsPanel()
+    if (app.busy && ['story', 'saveData', 'jump', 'takeoff', 'export', 'readme'].includes(act)) return
+    if (act === 'story') return story()
+    if (act === 'reenter') return editor()
+    if (act === 'guide') return guide()
+    if (act === 'options') return options()
+    if (act === 'saveData')
+      return save(
+        new Blob([JSON.stringify(app.profile, null, 2)], { type: 'application/json' }),
+        'GitInk-' + app.profile.login + '-' + app.profile.year + '.json',
+      )
+    if (act === 'sound') {
+      app.audio()
+      hide()
+      return
+    }
+    if (act === 'motion' || act === 'economy') {
+      const val = node.getAttribute('aria-checked') !== 'true'
+      node.setAttribute('aria-checked', String(val))
+      app.setting(act, val)
+      return
+    }
+    const at = Number(by('weekSelect')?.value)
+    hide()
+    if (act === 'hide') app.clear(true)
+    if (act === 'import') by('file').click()
+    if (act === 'reset') app.reset()
+    if (act === 'updated') app.query(app.profile.login, app.profile.year, true)
+    if (act === 'jump') app.select(at, true)
+    if (act === 'takeoff') app.viewer.launch(app.world, at)
+  })
+  return { hide, editor, options, guide, controls, story, exportsPanel, dateOptions }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+out/
+*.local
+.env*
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+.playwright/
+.private/
+tmp/
+test-results/

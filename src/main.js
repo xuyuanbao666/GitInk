@@ -1,0 +1,581 @@
+import './panels.css'
+import { demoProfile, loadProfile, parseProfile } from './data/index.js'
+import { createWorld, calendarSeal, chapter, clamp, seasonOf } from './world.js'
+import { icon, icons } from './icons.js'
+import { t, l, by, fmt, hours, seasons, countLabel, daysLabel, setLanguage, language } from './i18n.js'
+import { Nature } from './nature.js'
+import { Viewer } from './viewer.js'
+import { panels } from './panels.js'
+import { Studio } from './art/studio.js'
+
+const root = by('app'),
+  dialog = by('dialog'),
+  canvas = by('painting'),
+  flag = document.querySelector('.flag')
+const query = new URL(location.href).searchParams
+const systemReduced = matchMedia('(prefers-reduced-motion: reduce)')
+const pref = (k, v) => {
+  try {
+    if (v != null) localStorage.setItem('gitink.v1.' + k, v)
+    return localStorage.getItem('gitink.v1.' + k)
+  } catch {
+    return null
+  }
+}
+const qSeason = seasons.indexOf(query.get('season')),
+  hour = Number(query.get('hour'))
+const opts = {
+  season: qSeason < 0 ? 0 : qSeason,
+  hour: query.has('hour') && Number.isFinite(hour) ? clamp(hour, 0, 23.9) : 16.8,
+  quality:
+    pref('quality') ||
+    (matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency < 5 ? 'low' : 'high'),
+  reducedMotion: pref('motion') ? pref('motion') === '1' : systemReduced.matches,
+}
+let localTime = false,
+  lastSync = -1,
+  cycle = false,
+  saveTime = 0,
+  lastPaperHour = opts.hour,
+  resizing,
+  toastTimer,
+  request,
+  activeRequest = 0,
+  initial = true,
+  queuedNotice = '',
+  lastPointer = 0
+const nature = new Nature()
+const toast = (s, ms = 3050) => {
+  clearTimeout(toastTimer)
+  by('toast').textContent = s
+  by('toast').hidden = false
+  toastTimer = setTimeout(() => (by('toast').hidden = true), ms)
+}
+function status(msg = '') {
+  by('track').textContent = msg
+  by('track').hidden = !msg
+}
+const state = {
+  get busy() {
+    return Boolean(request) || studio.world !== this.world
+  },
+  profile: demoProfile,
+  world: createWorld(demoProfile),
+  settings: opts,
+  selection: 0,
+  query: lookup,
+  select,
+  setting,
+  clear,
+  audio,
+  nature,
+  reset,
+}
+state.selection = Math.max(state.world.maxIndex, 0)
+const viewer = (state.viewer = new Viewer(
+  opts,
+  toast,
+  (index) => {
+    sync()
+    select(index, false)
+    redraw({ instant: true })
+  },
+  clear,
+))
+const menu = panels(state)
+const studio = new Studio(canvas, ready, (e) => {
+  console.error(e)
+  root.classList.add('ready')
+  status()
+  toast(t('renderError'), 6000)
+})
+function ready(st) {
+  if (st.world !== state.world) return
+  root.classList.add('ready')
+  by('warming').hidden = false
+  if (!request) {
+    status()
+    lockData(false)
+  }
+  updatePin()
+  if (queuedNotice) {
+    toast(queuedNotice, 5000)
+    queuedNotice = ''
+  }
+  initial = false
+}
+function redraw(flags) {
+  if (!viewer.active) studio.request(state.world, opts, flags)
+  else if (viewer.paused) viewer.step(0)
+}
+function clear(yes) {
+  root.classList.toggle('clear', yes)
+  by('restore').hidden = !yes
+  if (yes) {
+    closeClock()
+    flag.hidden = true
+  }
+}
+function choose(profile, message = '') {
+  if (
+    dialog.open &&
+    (['story', 'snippet', 'export', 'complete'].includes(dialog.dataset.view) ||
+      profile.source === 'import')
+  )
+    menu.hide()
+  lockData(true)
+  state.profile = profile
+  state.world = createWorld(profile)
+  state.selection = Math.max(state.world.maxIndex, 0)
+  flag.hidden = true
+  queuedNotice = message || (state.world.empty ? t('empty') : '')
+  by('peakTag').hidden = true
+  sync(true)
+  if (!initial) status(t('drawing'))
+  redraw()
+}
+function lockData(busy) {
+  for (const name of ['summary', 'share', 'fly']) by(name).disabled = busy
+  for (const button of document.querySelectorAll('[data-do=story],[data-do=saveData]'))
+    button.disabled = busy
+}
+function cancelRequest() {
+  activeRequest++
+  request?.abort()
+  request = null
+  by('search').removeAttribute('aria-busy')
+  lockData(false)
+  status()
+}
+function reset() {
+  cancelRequest()
+  choose(demoProfile)
+}
+async function lookup(login, year, force = false) {
+  const id = ++activeRequest
+  request?.abort()
+  const ctrl = (request = new AbortController())
+  status(t('load'))
+  by('search').setAttribute('aria-busy', 'true')
+  lockData(true)
+  try {
+    const p = await loadProfile(login, year, { signal: ctrl.signal, refresh: force })
+    if (id !== activeRequest) return
+    choose(p, p.stale ? t('stale') : '')
+  } catch (e) {
+    if (id !== activeRequest || e.name === 'AbortError') return
+    status()
+    const err = t(e.code || 'NETWORK')
+    toast(err, 5500)
+    if (initial && !studio.image) {
+      redraw()
+      queuedNotice = err
+    }
+    if (initial) sync(true)
+  } finally {
+    if (id === activeRequest) {
+      request = null
+      by('search').removeAttribute('aria-busy')
+      lockData(studio.world !== state.world)
+    }
+  }
+}
+function settingsIntoURL() {
+  const url = new URL(location.href)
+  url.search = ''
+  if (state.profile.source !== 'import' && state.profile.source !== 'snapshot') {
+    url.searchParams.set('user', state.profile.login)
+    url.searchParams.set('year', state.profile.year)
+  }
+  if (opts.season) url.searchParams.set('season', seasons[opts.season])
+  if (Math.abs(opts.hour - 16.8) > 0.045) url.searchParams.set('hour', opts.hour.toFixed(1))
+  if (query.has('lang') || pref('locale')) url.searchParams.set('lang', language())
+  try {
+    history.replaceState(null, '', url)
+  } catch {
+    /* Local files may not permit URL changes. */
+  }
+}
+function sync(updateSearch = false) {
+  const w = state.world
+  by('owner').textContent = '@' + w.login
+  by('summary').title = '@' + w.login + ' · ' + w.year + ' · ' + t('inspect')
+  by('numbers').replaceChildren()
+  by('numbers').append(w.year + '  ·  ' + countLabel(w.total))
+  const em = document.createElement('em')
+  em.textContent =
+    '·  ' +
+    (w.empty ? 0 : w.peaks.length) +
+    l(' 个活跃周', ' ' + (!w.empty && w.peaks.length === 1 ? 'week' : 'weeks'))
+  by('numbers').append(em)
+  by('seal').textContent = calendarSeal(w.year)
+  if (updateSearch) {
+    by('login').value = w.login
+    by('year').value = w.year
+    by('yr').textContent = w.year
+  }
+  by('share').title = t('share')
+  by('fly').setAttribute('aria-label', t('fly'))
+  for (const b of document.querySelectorAll('[data-season]')) {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.season) === opts.season))
+    b.setAttribute('aria-label', t(seasons[Number(b.dataset.season)]))
+  }
+  by('sound').setAttribute('aria-pressed', String(!!nature.active))
+  document.title = 'GitInk · ' + l('码上山河', 'A year in ink') + ' — @' + w.login
+  syncTime()
+  updatePin()
+  settingsIntoURL()
+}
+function syncTime() {
+  const h = opts.hour,
+    i = chapter(h)
+  by('sunrise').value = h
+  by('part').textContent = t(hours[i])
+  by('time').setAttribute('aria-label', t('time') + ' · ' + t(hours[i]))
+  if (viewer.active && viewer.paused) viewer.step(0)
+  if (by('sun').dataset.phase !== hours[i]) {
+    by('sun').innerHTML = icon(hours[i])
+    by('sun').dataset.phase = hours[i]
+  }
+  by('hhmm').textContent =
+    String(Math.floor(h)).padStart(2, '0') +
+    ':' +
+    String(Math.floor((h % 1) * 60 + 0.0001)).padStart(2, '0')
+  for (const b of document.querySelectorAll('[data-hour]'))
+    b.setAttribute('aria-pressed', String(chapter(+b.dataset.hour) === i))
+  by('cycle').setAttribute('aria-checked', String(cycle))
+  by('localTime').setAttribute('aria-checked', String(localTime))
+  root.classList.toggle('night', h >= 18.7 || h < 5.6)
+}
+function setTime(hour, smooth = false) {
+  cycle = false
+  localTime = false
+  opts.hour = hour
+  lastPaperHour = hour
+  syncTime()
+  settingsIntoURL()
+  redraw({ smooth })
+}
+function select(index, show = true) {
+  const n = state.world.peaks.length
+  state.selection = (n + index) % n
+  flag.hidden = !show
+  updatePin()
+}
+function updatePin() {
+  const w = state.world,
+    idx = state.selection
+  const q = studio.geometry?.peaks[idx]
+  if (!q || studio.world !== w || w.empty) {
+    by('peakTag').hidden = true
+    return
+  }
+  const tag = by('peakTag')
+  const left = q.nx * canvas.clientWidth
+  const top = Math.max(q.ny * canvas.clientHeight, by('header').getBoundingClientRect().bottom + 9)
+  tag.style.cssText =
+    'left:' +
+    left +
+    'px;top:' +
+    top +
+    'px;--dx:' +
+    clamp(0, 112 - left, canvas.clientWidth - 112 - left) +
+    'px'
+  tag.hidden = false
+  const p = w.peaks[idx]
+  by('peakValue').textContent = countLabel(p.value)
+  by('span').textContent = daysLabel(p.from, p.to)
+  by('peakPin').title = by('span').textContent + ' · ' + countLabel(p.value)
+  by('peakPin').setAttribute('aria-label', t('pin') + ' ' + by('peakPin').title)
+  by('peakPin').setAttribute('aria-expanded', String(!flag.hidden))
+}
+function setting(which, yes) {
+  if (which === 'motion') {
+    pref('motion', yes ? '1' : '0')
+    opts.reducedMotion = yes
+    if (yes) cycle = false
+  } else {
+    opts.quality = yes ? 'low' : 'high'
+    pref('quality', opts.quality)
+  }
+  syncTime()
+  redraw({ instant: true })
+}
+async function audio() {
+  try {
+    const active = await nature.toggle()
+    by('sound').innerHTML = icon(active ? 'sound' : 'muted')
+    by('sound').setAttribute('aria-pressed', String(active))
+  } catch {
+    toast(t('soundError'))
+  }
+}
+function closeClock() {
+  by('clock').hidden = true
+  by('time').setAttribute('aria-expanded', 'false')
+}
+function bind() {
+  by('year').innerHTML = menu.dateOptions(state.world.year)
+  by('year').onchange = () => (by('yr').textContent = by('year').value)
+  by('search').onsubmit = (e) => {
+    e.preventDefault()
+    lookup(by('login').value, +by('year').value)
+    by('login').blur()
+  }
+  by('login').onfocus = (e) => e.target.select()
+  by('searchOpen').onclick = menu.editor
+  by('more').onclick = menu.options
+  by('home').onclick = reset
+  by('summary').onclick = menu.story
+  by('share').onclick = menu.exportsPanel
+  by('sound').onclick = audio
+  by('locale').onclick = () => {
+    setLanguage(language() === 'zh' ? 'en' : 'zh')
+    pref('locale', language())
+    sync()
+  }
+  by('restore').onclick = () => clear(false)
+  by('full').onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await root.requestFullscreen({ navigationUI: 'hide' })
+    } catch {
+      clear(true)
+    }
+  }
+  document.addEventListener(
+    'fullscreenchange',
+    () => (by('full').innerHTML = icon(document.fullscreenElement ? 'exit' : 'fullscreen')),
+  )
+  by('fly').onclick = () => {
+    closeClock()
+    viewer.launch(state.world, flag.hidden ? 0 : state.selection)
+  }
+  by('fhelp').onclick = menu.controls
+  document.querySelectorAll('[data-season]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (opts.season === +b.dataset.season) return
+        localTime = false
+        opts.season = +b.dataset.season
+        sync()
+        redraw()
+      }),
+  )
+  by('time').onclick = () => {
+    const clock = by('clock')
+    clock.hidden = !clock.hidden
+    by('time').setAttribute('aria-expanded', String(!clock.hidden))
+  }
+  by('sunrise').oninput = (e) => setTime(+e.target.value)
+  by('localTime').onclick = () => {
+    localTime = !localTime
+    cycle = false
+    lastSync = -1
+    syncTime()
+  }
+  by('cycle').onclick = () => {
+    localTime = false
+    cycle = !cycle
+    if (cycle && opts.reducedMotion) setting('motion', false)
+    syncTime()
+    settingsIntoURL()
+  }
+  document.querySelectorAll('[data-hour]').forEach((b) => (b.onclick = () => setTime(+b.dataset.hour)))
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#time,#clock')) closeClock()
+    if (!e.target.closest('#peakTag,#fly,#painting,#dialog') && !flag.hidden)
+      select(state.selection, false)
+  })
+  by('file').onchange = async (e) => {
+    const f = e.target.files[0]
+    e.target.value = ''
+    if (!f) return
+    if (f.size > 4194304) return toast(t('badFile'))
+    try {
+      const p = parseProfile(await f.text())
+      cancelRequest()
+      choose(p, t('onlyLocal'))
+    } catch {
+      toast(t('INVALID_DATA'))
+    }
+  }
+  by('peakPin').onclick = () => select(state.selection, flag.hidden)
+  by('backward').onclick = () => select(state.selection - 1)
+  by('forward').onclick = () => select(state.selection + 1)
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!studio.geometry || viewer.active) return
+    const x = e.clientX / canvas.clientWidth,
+      y = e.clientY / canvas.clientHeight
+    if (!opts.reducedMotion) {
+      canvas.setPointerCapture(e.pointerId)
+      studio.ink.start(x, y)
+      if (y > studio.geometry.lake / studio.geometry.H) studio.ripple(x, y)
+    }
+    if (root.classList.contains('clear')) return
+    const { peaks } = studio.geometry
+    let nearest = 0,
+      dist = Infinity
+    for (let i = 0; i < peaks.length; i++) {
+      let v = peaks[i],
+        d = Math.hypot(
+          (x - v.nx) * canvas.clientWidth,
+          Math.max(0, v.ny - y) * canvas.clientHeight,
+          (y - v.ny) * 45,
+        )
+      if (d < dist) {
+        nearest = i
+        dist = d
+      }
+    }
+    if (y < 0.69 && dist < Math.max(51, canvas.clientWidth * 0.065)) select(nearest)
+    else select(state.selection, false)
+  })
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      () => (studio.ink.history = null)
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.buttons && !opts.reducedMotion) {
+      studio.ink.move(e.clientX / canvas.clientWidth, e.clientY / canvas.clientHeight)
+      return
+    }
+    if (
+      e.pointerType !== 'mouse' ||
+      !studio.geometry ||
+      !flag.hidden ||
+      performance.now() - lastPointer < 120 ||
+      root.classList.contains('clear')
+    )
+      return
+    lastPointer = performance.now()
+    const i = studio.geometry.peaks.findIndex(
+      (v) =>
+        Math.hypot(e.clientX - v.nx * canvas.clientWidth, e.clientY - v.ny * canvas.clientHeight) < 38,
+    )
+    if (i >= 0) select(i, false)
+  })
+  window.addEventListener('keydown', (e) => {
+    if (dialog.open || e.altKey || e.metaKey || e.ctrlKey) return
+    if (e.key === 'Escape' && !by('clock').hidden) {
+      closeClock()
+      return
+    }
+    if (e.target.matches('input,select,textarea') && e.key !== 'Escape') return
+    if (e.code === 'KeyH') {
+      clear(!root.classList.contains('clear'))
+      return
+    }
+    if (e.key === 'Escape' && root.classList.contains('clear')) {
+      clear(false)
+      return
+    }
+    if (viewer.active || viewer.loading) {
+      viewer.key(e)
+      return
+    }
+    if (e.key === 'Escape') {
+      if (request) {
+        cancelRequest()
+        sync(true)
+        if (!studio.image) redraw()
+      }
+      select(state.selection, false)
+      e.target.blur?.()
+      return
+    }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      select(state.selection + (e.key === 'ArrowRight' ? 1 : -1))
+    }
+    if (e.key === '/') {
+      e.preventDefault()
+      if (by('search').offsetWidth) by('login').focus()
+      else menu.editor()
+    }
+  })
+  new ResizeObserver(() => {
+    if (viewer.active) {
+      viewer.resize()
+      if (viewer.paused) viewer.step(0)
+      return
+    }
+    clearTimeout(resizing)
+    resizing = setTimeout(() => {
+      if (studio.image) redraw({ instant: true })
+    }, 150)
+  }).observe(root)
+}
+let last = 0,
+  lastPaint = 0,
+  lastFlight = 0
+function loop(now) {
+  requestAnimationFrame(loop)
+  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
+  last = now
+  if (document.hidden || dialog.open) return
+  if (localTime && (lastSync < 0 || now - lastSync > 60000)) {
+    const d = new Date()
+    lastSync = now
+    opts.hour = d.getHours() + d.getMinutes() / 60
+    opts.season = seasonOf(d)
+    sync()
+    redraw({ smooth: true })
+  }
+  if (cycle && (!viewer.active || !viewer.paused)) {
+    opts.hour += dt * 0.25
+    if (opts.hour >= 24) {
+      opts.hour -= 24
+      opts.season = (opts.season + 1) % 4
+      sync()
+    }
+    if (Math.abs(opts.hour - lastPaperHour) > 0.38) {
+      lastPaperHour = opts.hour
+      redraw({ smooth: true })
+    }
+    if (now - saveTime > 180) {
+      syncTime()
+      saveTime = now
+    }
+  }
+  if (viewer.active) {
+    const elapsed = now - lastFlight
+    const budget = opts.quality === 'low' ? 1000 / 40 : 1000 / 90
+    if (!viewer.paused && elapsed >= budget - 1) {
+      const speed = viewer.step(Math.min(0.1, elapsed / 1000))
+      nature.update(viewer.elapsed, opts.season, speed)
+      lastFlight = now - (elapsed % budget) * 0.28
+    }
+    if (viewer.paused) lastFlight = now
+    lastPaint = now
+  } else if (now - lastPaint >= (opts.quality === 'low' ? 39 : 30)) {
+    studio.render(Math.min(0.15, (now - lastPaint) / 1000))
+    lastPaint = now
+    nature.update(studio.elapsed, opts.season, 0)
+  }
+}
+icons()
+const prefer =
+  query.get('lang') || pref('locale') || (navigator.language?.startsWith('zh') ? 'zh' : 'en')
+setLanguage(prefer)
+bind()
+const loadUser = query.get('user'),
+  loadYear = query.has('year') ? query.get('year') : new Date().getUTCFullYear()
+sync(true)
+if (loadUser) {
+  status(t('load'))
+  // A linked profile never masquerades as the demo while the calendar loads.
+  by('warming').hidden = true
+  by('login').value = loadUser.slice(0, 80)
+  if ([...by('year').options].some((o) => o.value === String(loadYear))) {
+    by('year').value = String(loadYear)
+    by('yr').textContent = String(loadYear)
+  }
+  if (
+    loadUser.toLowerCase() === demoProfile.login.toLowerCase() &&
+    String(loadYear) === String(demoProfile.year)
+  )
+    redraw()
+  lookup(loadUser, loadYear)
+} else redraw()
+requestAnimationFrame(loop)

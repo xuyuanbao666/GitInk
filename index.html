@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#edddc4" />
+    <meta
+      name="description"
+      content="Turn a year of GitHub contributions into a living Chinese landscape. Explore the peaks by sword, travel through four seasons and keep a miniature scroll on your profile."
+    />
+    <meta property="og:title" content="GitInk · 码上山河" />
+    <meta
+      property="og:description"
+      content="A year of code, painted in ink. Fly over your GitHub contributions."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://xuyuanbao666.github.io/GitInk/social.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./seal.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/Ink.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="./fonts/Cormorant.ttf" as="font" type="font/ttf" crossorigin />
+    <title>GitInk · 码上山河</title>
+    <link rel="stylesheet" href="./src/ui.css" />
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="painting" aria-label="GitInk"></canvas>
+      <div id="sky" hidden></div>
+      <div id="shade"></div>
+      <noscript
+        >GitInk 需要启用 JavaScript 来绘制山河。Enable JavaScript to paint the landscape.</noscript
+      >
+      <div id="warming" role="status"><img src="./seal.svg" width="44" height="44" alt="" />GitInk</div>
+      <header id="header" class="ink-ui">
+        <button class="wordmark" id="home" data-tip="home">
+          <img src="./seal.svg" alt="" width="36" height="36" /><span>GitInk</span>
+        </button>
+        <form id="search" autocomplete="off">
+          <i data-icon="github"></i>
+          <input
+            id="login"
+            type="text"
+            name="user"
+            aria-label="GitHub username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="80"
+            required
+            placeholder="GitHub username"
+            value="xuyuanbao666"
+          />
+          <label id="yearbox"
+            ><span id="yr"></span><i data-icon="down"></i
+            ><select id="year" aria-label="Year"></select
+          ></label>
+          <button id="go" type="submit" data-tip="draw">
+            <span data-t="paint"></span><i data-icon="arrow"></i>
+          </button>
+        </form>
+        <nav class="top-actions">
+          <button class="compact small-only" id="searchOpen" data-icon="search" data-tip="draw"></button>
+          <button
+            class="compact"
+            id="sound"
+            data-icon="muted"
+            data-tip="sound"
+            aria-pressed="false"
+          ></button>
+          <button class="compact" id="full" data-icon="fullscreen" data-tip="full"></button>
+          <button class="compact" id="locale" lang="en">EN</button>
+          <a
+            class="compact"
+            id="source"
+            href="https://github.com/xuyuanbao666/GitInk"
+            rel="noopener noreferrer"
+            target="_blank"
+            data-icon="github"
+            data-tip="repo"
+          ></a>
+          <button class="compact" id="more" data-icon="menu" data-tip="options"></button>
+        </nav>
+      </header>
+      <div class="calligraphy" aria-hidden="true"><span>码上山河</span><b id="seal"></b></div>
+      <h1 class="sr">GitInk · 码上山河</h1>
+      <div id="peakTag" class="ink-ui" hidden>
+        <button id="peakPin"><span></span></button>
+        <div class="flag" hidden>
+          <strong id="peakValue"></strong>
+          <div class="flagControls">
+            <button class="compact" data-icon="left" id="backward" data-tip="prev"></button
+            ><span id="span"></span
+            ><button class="compact" data-icon="right" id="forward" data-tip="next"></button>
+          </div>
+        </div>
+      </div>
+      <div id="flightbar" class="ink-ui" hidden>
+        <button id="land" class="flightbtn" data-tip="land">
+          <i data-icon="back"></i><span data-t="land"></span>
+        </button>
+        <div class="instrument">
+          <button id="fprev" class="compact" data-icon="left" data-tip="prev"></button>
+          <div><strong id="flightFocus"></strong><small id="meters"></small></div>
+          <button id="fnext" class="compact" data-icon="right" data-tip="next"></button>
+        </div>
+        <nav>
+          <button class="compact" id="photo" data-icon="camera" data-tip="photo"></button>
+          <button class="compact" id="fhelp" data-icon="help" data-tip="control"></button>
+        </nav>
+      </div>
+      <div id="steer" hidden><span id="knob"></span></div>
+      <button id="boost" class="ink-ui" hidden data-icon="boost" data-tip="boost"></button>
+      <div id="track" role="status" aria-live="polite" hidden></div>
+      <footer id="dock" class="ink-ui">
+        <button id="summary" data-tip="inspect">
+          <span class="signature"><span id="owner"></span><i data-icon="upRight"></i></span>
+          <span id="numbers"></span>
+        </button>
+        <div class="seasons" id="seasons">
+          <button data-season="0"><i data-icon="spring"></i><span data-t="spring"></span></button>
+          <button data-season="1"><i data-icon="summer"></i><span data-t="summer"></span></button>
+          <button data-season="2"><i data-icon="autumn"></i><span data-t="autumn"></span></button>
+          <button data-season="3"><i data-icon="winter"></i><span data-t="winter"></span></button>
+          <div class="bar"></div>
+          <button id="time" aria-expanded="false" aria-controls="clock">
+            <i id="sun"></i><span id="part"></span><i data-icon="up"></i>
+          </button>
+        </div>
+        <div class="cta">
+          <button id="fly" class="action"><i data-icon="sword"></i><span data-t="fly"></span></button>
+          <button id="share" class="action">
+            <i data-icon="share"></i><span data-t="share"></span>
+          </button>
+        </div>
+        <div id="fmode" hidden>
+          <button id="auto" class="flightbtn">
+            <i data-icon="compass"></i><span id="flightMode"></span>
+          </button>
+          <button class="compact" id="fPause" data-icon="pause" data-tip="pause"></button>
+        </div>
+      </footer>
+      <section id="clock" class="sheet ink-ui" hidden>
+        <div class="line"><strong data-t="time"></strong><output id="hhmm" for="sunrise"></output></div>
+        <input id="sunrise" type="range" min="0" max="23.9" value="16.8" step="0.1" aria-label="Hour" />
+        <div class="parts">
+          <button data-hour="6.3" data-t="dawn"></button>
+          <button data-hour="12" data-t="day"></button>
+          <button data-hour="16.8" data-t="dusk"></button>
+          <button data-hour="22" data-t="night"></button>
+        </div>
+        <button class="setting" id="localTime" role="switch">
+          <span data-t="localTime"></span><i></i>
+        </button>
+        <button class="setting" id="cycle" role="switch"><span data-t="cycle"></span><i></i></button>
+      </section>
+      <button class="compact" id="restore" data-icon="restore" data-tip="restore" hidden></button>
+      <div id="toast" role="status" aria-live="polite" hidden></div>
+      <input type="file" accept=".json,.html,.htm,application/json,text/html" id="file" hidden />
+      <dialog id="dialog">
+        <div class="modalTitle">
+          <h2 id="heading"></h2>
+          <button id="dismiss" class="compact" data-icon="close" data-tip="close"></button>
+        </div>
+        <div id="inside"></div>
+      </dialog>
+      <div class="loadingScreen" id="loading" hidden>
+        <img src="./seal.svg" width="52" height="52" alt="" /><span data-t="boarding"></span>
+      </div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+// A landscape is reproducible. Geometry depends only on the login, year and public activity.
+const DAY = 86400000
+export const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x))
+export function hash(value) {
+  let x = 2166136261
+  for (const c of String(value)) x = Math.imul(x ^ c.codePointAt(0), 16777619)
+  return x >>> 0
+}
+export function random(seed) {
+  let s = seed >>> 0
+  return () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296
+}
+export const iso = (time) => new Date(time).toISOString().slice(0, 10)
+export function createWorld(profile) {
+  const { login, year, days, repos = [], stars, releases } = profile
+  const first = Date.UTC(year, 0, 1)
+  const through = Date.parse(profile.through || days.at(-1)?.date || year + '-12-31')
+  const all = new Map()
+  const months = Array(12).fill(0)
+  let active = 0,
+    total = 0,
+    chain = 0,
+    longest = 0,
+    prev = 0,
+    busiest = null
+  for (const { date, count } of days) {
+    if (!count) continue
+    const day = Date.parse(date)
+    const monday = day - ((new Date(day).getUTCDay() + 6) % 7) * DAY
+    if (!all.has(monday))
+      all.set(monday, {
+        from: iso(Math.max(first, monday)),
+        to: iso(Math.min(through, monday + 6 * DAY)),
+        days: 0,
+        value: 0,
+        streak: 0,
+      })
+    const w = all.get(monday)
+    active++
+    total += count
+    chain = prev + DAY === day ? chain + 1 : 1
+    prev = day
+    longest = Math.max(longest, chain)
+    months[Number(date.slice(5, 7)) - 1] += count
+    if (!busiest || count > busiest.count) busiest = { date, count }
+    w.days++
+    w.value += count
+    w.streak = Math.max(chain, w.streak)
+  }
+  const peaks = Array.from(all.values())
+  const high = Math.max(0, ...peaks.map((p) => p.value))
+  const maxIndex = peaks.findIndex((p) => p.value === high)
+  const idleDays = prev ? Math.max(0, (through - prev) / DAY) : (through - first) / DAY + 1
+  for (const p of peaks) p.height = Math.sqrt(p.value / high)
+  // Leave a single quiet hill for navigation through an empty year. It never counts as activity.
+  if (!peaks.length)
+    peaks.push({ from: iso(first), to: iso(through), days: 0, value: 0, height: 0, streak: 0 })
+  return {
+    login,
+    year,
+    seed: hash(login.toLowerCase() + '/' + year),
+    peaks,
+    high,
+    maxIndex,
+    active,
+    total,
+    longest,
+    idleDays,
+    months,
+    busiest,
+    repos,
+    stars,
+    releases,
+    through: iso(through),
+    empty: !total,
+    knownStars: stars ?? repos.reduce((n, r) => n + (r.stars || 0), 0),
+    knownReleases: releases ?? repos.reduce((n, r) => n + (r.releases || 0), 0),
+  }
+}
+
+export function seasonOf(date = new Date()) {
+  return Math.floor(((date.getMonth() + 10) % 12) / 3)
+}
+export function daylight(hour) {
+  const x = clamp(Math.min(hour - 4.6, 19.4 - hour) / 2.45)
+  return x * x * (3 - 2 * x)
+}
+export function calendarSeal(year) {
+  return '甲乙丙丁戊己庚辛壬癸'[(year - 4) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(year - 4) % 12]
+}
+export function chapter(hour) {
+  return hour < 5 || hour >= 19.4 ? 3 : hour < 8.2 ? 0 : hour < 15 ? 1 : 2
+}

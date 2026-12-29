@@ -1,0 +1,793 @@
+dialog {
+  width: min(500px, 93vw);
+  max-width: none;
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 25px 25px;
+  font-size: 14px;
+  line-height: 1.55;
+  border-radius: 23px;
+  box-shadow: 0 24px 130px #06192365;
+  background: var(--paper);
+  user-select: text;
+}
+dialog::backdrop {
+  background: #051f2552;
+  backdrop-filter: blur(7px);
+}
+dialog[data-view='story'],
+dialog[data-view='export'] {
+  width: min(560px, 94vw);
+}
+.modalTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 0 14px;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 2;
+}
+h2 {
+  font: 600 23px/1.3 var(--serif);
+  overflow-wrap: anywhere;
+}
+h3 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+#dismiss {
+  margin-right: -9px;
+  --icon-bg: #293f3312;
+}
+#inside {
+  --icon-bg: #17332d13;
+}
+#inside p,
+.note {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #51635d;
+  margin: 6px auto 12px;
+}
+#inside p a {
+  color: #185e56;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+#inside a {
+  overflow-wrap: anywhere;
+}
+#inside .strong {
+  font-weight: 600;
+}
+#inside .row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  gap: 13px;
+  padding: 13px 0;
+  border-top: 1px solid var(--fine);
+  cursor: pointer;
+  font-size: 14px;
+  transition: color 0.15s;
+}
+#inside .row > span {
+  flex: 1;
+}
+#inside .row:hover {
+  color: #a53520;
+}
+#inside .row > svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+#inside .row small,
+#inside .setting small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+#inside .row > svg:first-child {
+  color: #295850;
+}
+#inside .row:last-child {
+  padding-bottom: 2px;
+}
+#inside .setting {
+  padding: 13px 0;
+}
+#inside .buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1c433d;
+  color: #fff5df;
+  padding: 10px 17px;
+  line-height: 1.5;
+  border-radius: 32px;
+  text-align: center;
+  transition: all 0.18s;
+  cursor: pointer;
+  font-size: 14px;
+}
+.btn svg {
+  width: 17px;
+}
+.btn.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid #324e4548;
+}
+.btn:hover {
+  background: #286252;
+  color: #fff9eb;
+}
+#inside .wide {
+  width: 100%;
+}
+#inside textarea {
+  width: 100%;
+  font:
+    12px/1.6 Consolas,
+    monospace;
+  background: #102f32;
+  color: #fff2d4;
+  border-radius: 12px;
+  resize: vertical;
+  padding: 13px;
+  word-break: break-all;
+  border: 0;
+  margin-bottom: 10px;
+}
+#preview {
+  display: block;
+  background: #d2bc8d33;
+  max-height: 31dvh;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+#rendering {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 15px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+#rendering progress {
+  accent-color: var(--accent);
+  width: 44%;
+  height: 8px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 0 14px;
+}
+.metrics span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.metrics b {
+  display: block;
+  font:
+    600 36px/1.2 Cormorant,
+    serif;
+  color: var(--text);
+}
+#cal {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  grid-template-columns: repeat(54, minmax(0, 1fr));
+  gap: 2px;
+  margin: 4px 0 10px;
+}
+#cal span {
+  aspect-ratio: 1;
+  border-radius: 1px;
+  min-width: 0;
+  background: #dedfd3;
+}
+#cal .active {
+  background: #236252;
+}
+#cal .record {
+  background: #bd392a;
+}
+#cal span.blank {
+  background: transparent;
+}
+#detailDay {
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#weekSelect {
+  border: 1px solid var(--fine);
+  border-radius: 9px;
+  width: 100%;
+  font-size: 14px;
+  margin: 6px 0 10px;
+  padding: 11px 6px;
+  background: #fffaf0;
+}
+#dialog details {
+  margin: 16px 0 10px;
+}
+#dialog summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+#repoList {
+  display: flex;
+  flex-direction: column;
+  max-height: 160px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+#repoList a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--fine);
+}
+#repoList small {
+  color: #906a2f;
+  white-space: nowrap;
+}
+#repoList a:hover {
+  text-decoration: underline;
+}
+#editor {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+#editor input,
+#editor select {
+  padding: 9px;
+  border: 1px solid var(--fine);
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+  background: #fff9ec;
+}
+#editor select {
+  max-width: 95px;
+}
+#editor button {
+  flex-shrink: 0;
+}
+#app.flying #toast {
+  top: calc(var(--top) + 72px);
+  bottom: auto;
+  max-width: min(91%, 510px);
+}
+#inside code {
+  font-family: Consolas, monospace;
+  overflow-wrap: anywhere;
+  font-size: 0.94em;
+}
+.keyrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  margin: 11px auto;
+}
+kbd {
+  padding: 4px 9px;
+  background: #ede6d8;
+  border-radius: 6px;
+  color: #20433d;
+  font-size: 13px;
+}
+@media (max-width: 1180px) {
+  #app {
+    --u: 25px;
+  }
+  .seasons button {
+    padding: 0 12px;
+    gap: 5px;
+  }
+  .seasons {
+    gap: 0;
+  }
+  .action {
+    padding: 0 17px;
+    font-size: 14px;
+  }
+  #dock .cta {
+    gap: 8px;
+  }
+  .top-actions {
+    gap: 1px;
+  }
+  #numbers {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@media (max-width: 1040px) {
+  #app {
+    --u: 21px;
+  }
+  .seasons button {
+    padding: 0 11px;
+  }
+  .seasons [data-season] span {
+    display: none;
+  }
+  #time {
+    font-size: 14px;
+  }
+  #share {
+    font-size: 0;
+    gap: 0;
+    width: 51px;
+    padding: 0;
+  }
+  #full {
+    display: none;
+  }
+  .flag {
+    width: 186px;
+  }
+  #fmode #auto {
+    font-size: 13px;
+  }
+}
+@media (max-width: 830px) {
+  #owner {
+    font-size: 23px;
+  }
+  #numbers em {
+    display: none;
+  }
+  #numbers {
+    white-space: nowrap;
+  }
+  #app {
+    --u: 17px;
+    --top: max(16px, env(safe-area-inset-top));
+    --bottom: max(21px, env(safe-area-inset-bottom));
+  }
+  .top-actions .compact {
+    width: 35px;
+  }
+  #search {
+    width: 318px;
+    gap: 8px;
+    height: 44px;
+    padding: 3px 3px 3px 12px;
+  }
+  #go {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  #login {
+    font-size: 14px;
+  }
+  #yearbox {
+    padding-left: 10px;
+  }
+  .action {
+    height: 46px;
+    padding: 0 14px;
+  }
+  #share {
+    width: 46px;
+  }
+  #fly {
+    gap: 6px;
+  }
+  .seasons {
+    padding: 4px;
+  }
+  .seasons button {
+    height: 38px;
+    padding: 0 9px;
+  }
+  .wordmark {
+    gap: 7px;
+  }
+  .wordmark img {
+    width: 30px;
+    height: 30px;
+  }
+  .wordmark span {
+    font-size: 31px;
+  }
+  #time {
+    padding: 0 7px;
+  }
+  #app.flying .seasons {
+    left: 0;
+    transform: none;
+  }
+  #app.flying #clock {
+    left: var(--u);
+    transform: none;
+  }
+}
+@media (max-width: 720px), (max-aspect-ratio: 3/4) {
+  #app {
+    --u: max(17px, env(safe-area-inset-left));
+    --top: max(15px, env(safe-area-inset-top));
+    --bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  #header {
+    gap: 6px;
+  }
+  .top-actions {
+    gap: 1px;
+  }
+  .top-actions .compact {
+    width: 39px;
+    height: 42px;
+  }
+  .small-only {
+    display: inline-flex;
+  }
+  #search {
+    display: none;
+  }
+  .calligraphy {
+    font-size: min(10.6vw, 5.5dvh);
+    left: 6%;
+    top: 14.4%;
+  }
+  #dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 17px 6px;
+  }
+  #dock #summary {
+    grid-row: 1;
+    grid-column: 1;
+    max-width: 100%;
+  }
+  #dock .cta {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 8px;
+  }
+  #numbers {
+    gap: 5px;
+    font-size: 12px;
+  }
+  #owner {
+    font-size: clamp(20px, 6vw, 29px);
+  }
+  .action {
+    padding: 0 16px;
+    height: 45px;
+  }
+  #share {
+    width: 45px;
+  }
+  #shade {
+    background: linear-gradient(#0000 66%, #02191938 73%, #061d20da 93%);
+  }
+  .seasons,
+  #app.flying .seasons {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-between;
+    position: relative;
+    left: 0;
+    transform: none;
+    width: 100%;
+    margin: auto;
+    padding: 4px 5px;
+    max-width: 485px;
+  }
+  .seasons button {
+    flex: 1;
+    padding: 0 10px;
+    height: 44px;
+  }
+  .seasons .bar {
+    margin: 0 3px;
+  }
+  .seasons [data-season] span {
+    display: inline;
+  }
+  html[lang='en'] .seasons [data-season] span {
+    display: none;
+  }
+  html[lang='en'] .seasons #time {
+    padding: 0 10px;
+  }
+  html[lang='en'] #fly {
+    font-size: 14px;
+    letter-spacing: 0;
+    padding: 0 12px;
+  }
+  #time {
+    flex: 1.4;
+    padding: 0 7px;
+  }
+  .seasons button svg {
+    width: 17px;
+    height: 17px;
+  }
+  #clock,
+  #app.flying #clock {
+    bottom: calc(76px + var(--bottom));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #toast {
+    bottom: calc(143px + var(--bottom));
+    font-size: 13px;
+  }
+  #track {
+    font-size: 12px;
+    top: calc(var(--top) + 48px);
+  }
+  .instrument {
+    top: 0;
+    width: auto;
+    min-width: 0;
+    gap: 1px;
+    padding: 5px;
+  }
+  .instrument .compact {
+    width: 30px;
+  }
+  .instrument strong {
+    font-size: 13px;
+  }
+  .instrument small {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .instrument div {
+    min-width: 108px;
+  }
+  #flightbar {
+    --u: 13px;
+    gap: 3px;
+  }
+  #flightbar nav {
+    padding: 0;
+    gap: 0;
+  }
+  #flightbar nav .compact {
+    width: 34px;
+  }
+  #land {
+    width: 43px;
+    padding: 0;
+  }
+  #land span {
+    display: none;
+  }
+  #fmode {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #steer {
+    width: 95px;
+    height: 95px;
+  }
+  #steer,
+  #boost {
+    bottom: calc(var(--bottom) + 130px);
+  }
+  #boost {
+    width: 59px;
+    height: 59px;
+  }
+  #app.flying #dock {
+    gap: 9px 4px;
+  }
+  #app.flying #shade {
+    background: linear-gradient(#06151b55, #08151800 18%, #08151800 72%, #04151c66);
+  }
+  #dialog {
+    padding-left: 19px;
+    padding-right: 19px;
+  }
+  #dialog input,
+  #dialog select,
+  #dialog textarea {
+    font-size: 16px;
+  }
+  #dialog #snippet {
+    font-size: 13px;
+  }
+}
+@media (max-width: 440px) {
+  .top-actions .compact {
+    width: 36px;
+  }
+  .top-actions {
+    gap: 0;
+  }
+  .seasons button {
+    padding: 0 7px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #time {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .instrument {
+    left: 47%;
+  }
+  #flightbar nav .compact {
+    width: 33px;
+  }
+  .signature {
+    gap: 2px;
+  }
+  #summary .signature svg {
+    width: 13px;
+    height: 13px;
+  }
+  #fly {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 372px) {
+  #app {
+    --u: 12px;
+  }
+  html[lang='en'] #fly span {
+    display: none;
+  }
+  html[lang='en'] #fly {
+    width: 45px;
+    gap: 0;
+  }
+  #source {
+    display: none;
+  }
+  #owner {
+    font-size: 19px;
+  }
+  #fly {
+    font-size: 13px;
+    padding: 0 10px;
+    gap: 4px;
+  }
+  #dock .cta {
+    gap: 4px;
+  }
+  .wordmark span {
+    font-size: 25px;
+  }
+  .seasons button {
+    font-size: 13px;
+    padding: 0 5px;
+  }
+  #flightbar nav .compact {
+    width: 30px;
+  }
+  .instrument {
+    padding: 3px;
+    left: 46.5%;
+  }
+  #editor {
+    gap: 5px;
+  }
+  #editor button {
+    font-size: 13px;
+    padding: 9px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #app {
+    --top: max(7px, env(safe-area-inset-top));
+    --bottom: max(8px, env(safe-area-inset-bottom));
+    --u: max(12px, env(safe-area-inset-left));
+  }
+  #header {
+    height: 40px;
+  }
+  #search {
+    display: none;
+  }
+  .small-only {
+    display: inline-flex;
+  }
+  #dock,
+  #app.flying #dock {
+    display: flex;
+    gap: 3px;
+  }
+  #dock #summary {
+    max-width: 25%;
+  }
+  #dock #fmode {
+    margin-left: 0;
+  }
+  .seasons,
+  #app.flying .seasons {
+    position: relative;
+    width: auto;
+    margin: 0;
+    transform: none;
+    left: auto;
+    flex: none;
+    padding: 3px;
+  }
+  #numbers {
+    font-size: 11px;
+  }
+  #owner {
+    font-size: 20px;
+  }
+  .seasons button {
+    height: 34px;
+    padding: 0 8px;
+  }
+  .seasons [data-season] span,
+  .action span {
+    display: none;
+  }
+  .action,
+  #share {
+    width: 40px;
+    padding: 0;
+    height: 40px;
+    gap: 0;
+  }
+  .calligraphy {
+    font-size: 8.5dvh;
+    top: 18%;
+  }
+  #toast {
+    bottom: calc(var(--bottom) + 60px);
+  }
+  #steer,
+  #boost {
+    bottom: calc(var(--bottom) + 57px);
+  }
+  #steer {
+    width: 78px;
+    height: 78px;
+  }
+  #boost {
+    width: 53px;
+    height: 53px;
+  }
+  #app:not(.flying) #clock,
+  #app.flying #clock {
+    bottom: calc(58px + var(--bottom));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .instrument {
+    height: 44px;
+  }
+  .flag {
+    top: 28px;
+  }
+}
