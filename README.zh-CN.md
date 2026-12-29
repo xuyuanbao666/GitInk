@@ -4,17 +4,19 @@
 
 **把一年的 GitHub 贡献，画成一幅水墨山河。**
 
-[**年度总结 ↗**](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[七月示例](https://xuyuanbao666.github.io/GitInk/?month=7&lang=zh)　·　[御剑入画](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=zh)　·　[下载离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[English](README.md)
+[**生成我的年报 ↗**](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[我的七月](https://xuyuanbao666.github.io/GitInk/?month=7&lang=zh)　·　[御剑入画](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=zh)　·　[下载离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[English](README.md)
 
-<a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/recap-zh.jpg" alt="水墨山河下方列出年度贡献次数、活跃天数、最长连续天数和十二个月份入口" width="900"></a>
+<a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/recap-zh.jpg" alt="水墨山河下方可填写 GitHub 用户名并选择年份" width="900"></a>
 
 </div>
 
 ## 回望一年，也看一月
 
-1. 打开[年度总结](https://xuyuanbao666.github.io/GitInk/?lang=zh)，点顶部的 **@用户名**，输入 GitHub 账号，选择年份。无需登录。
+1. 打开[年度总结](https://xuyuanbao666.github.io/GitInk/?lang=zh)，输入你的 **GitHub 用户名**，选择年份，点 **生成年度总结**。无需登录。
 2. 点 **月份** 查看当月的山水和记录。点 **全年** 回到年度总结。点击三项数字可打开日历，按日查看贡献。
 3. 点右上方的分享图标，保存 **1440 × 1980** 总结图或复制当前时段的链接。从文件导入的数据只在本机处理。
+
+想请朋友生成自己的年报，发[首页链接](https://xuyuanbao666.github.io/GitInk/?lang=zh)即可。带有 `?user=…` 的链接会打开指定账号。点左上角 GitInk 可回到空白输入页。
 
 每次读取一整年的公开日历，切换月份无需再请求数据。年报统计跨月的连续记录，月报只统计该月内的日期。还没到的月份显示为灰色，零贡献的月份仍可打开。
 
@@ -49,7 +51,7 @@
 希望画卷每天更新，可以复制[完整工作流](docs/action.md#将山河放上个人主页)。渲染步骤如下。
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.2.0
+- uses: xuyuanbao666/GitInk@v2.2.1
   with:
     user: ${{ github.repository_owner }}
     style: ink
@@ -109,9 +111,9 @@ npm run paint -- --demo --month 7 --output july.png
 
 - 一周从周一开始，首尾截断到所选年或月的日期范围与统计截止日。每个活跃周生成一座主峰，基础高度与周贡献总数的平方根成正比。远近透视和前后遮挡会改变视觉高度，准确数字可点击查看。
 - 连续活跃影响瀑布，长时间空白会加重山雾。仓库、星标和公开发布决定村舍、星光和灯火，画面设置了数量上限。切换年份只改变贡献日历，仓库信息取自查询时刻。
-- 首页内置作者公开日历快照。没有贡献的时段保留自然风景，不显示可计数的活跃峰。查询失败时会提示，只有同账号、同年份的数据可作为缓存。
+- 首页不预填账号，不自动读取任何人的日历。没有贡献的时段保留自然风景，不显示可计数的活跃峰。查询失败时会提示，只有同账号、同年份的数据可作为缓存。
 - 网页查询时会将用户名和年份发给 [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api)，另从 GitHub 获取公开仓库资料。导入文件只在本机解析。命令行直接读取 GitHub 公开日历。详见[数据来源与限制](docs/data.md)。
-- 画卷和御剑飞行均使用 Canvas 2D，影片导出需要 MediaRecorder。手机上可在菜单中开启轻量渲染或减少动态效果。离线版包含示例、绘图与完整飞行功能，新账号查询需要联网。
+- 画卷和御剑飞行均使用 Canvas 2D，影片导出需要 MediaRecorder。手机上可在菜单中开启轻量渲染或减少动态效果。离线版可从首页导入本地日历，断网时仍可看年报、月报、存图和御剑。查询新账号需要联网。
 
 欢迎提交主题、交互优化和兼容性改进。参见[贡献指南](CONTRIBUTING.md)。
 

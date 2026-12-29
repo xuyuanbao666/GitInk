@@ -1,0 +1,292 @@
+/* The frontispiece is independent of any GitHub calendar. */
+#app:not(.entry) #welcome,
+#app.entry .reviewOnly,
+#app.entry #more,
+#app.entry #track {
+  display: none;
+}
+#app.entry.reviewing #header :is(#locale, #source) {
+  display: inline-flex;
+}
+#app.entry.reviewing #header .wordmark span {
+  display: block;
+}
+#app.entry.reviewing:not(.flying):not(.clear) {
+  --summary-height: clamp(205px, 27dvh, 285px);
+  --entry-rule: #343b3442;
+  min-height: 520px;
+}
+#app.entry.night.reviewing {
+  --entry-rule: #fff8e78c;
+}
+#app.entry #header {
+  z-index: 5;
+}
+#welcome {
+  position: absolute;
+  z-index: 4;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 614px);
+  height: var(--summary-height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: max(19px, env(safe-area-inset-bottom));
+  color: var(--review-ink);
+}
+#welcomeTitle {
+  font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
+  font-weight: 500;
+  font-size: clamp(24px, 2.2vw, 36px);
+  letter-spacing: 0.045em;
+  line-height: 1.25;
+  text-align: center;
+  margin-bottom: clamp(19px, 2.7dvh, 30px);
+}
+#startForm {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 18px;
+}
+.entryField {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 52px;
+  gap: 12px;
+  padding-inline: 5px 6px;
+  border-bottom: 1px solid var(--entry-rule);
+}
+.entryField:focus-within {
+  border-color: var(--review-ink);
+}
+.entryField > label {
+  display: flex;
+  align-items: center;
+  cursor: text;
+  position: relative;
+  flex: none;
+  height: 100%;
+}
+.entryField > label i {
+  pointer-events: none;
+}
+.entryField > label svg {
+  width: 20px;
+  height: 20px;
+}
+#username {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  outline: none;
+  height: 48px;
+  padding: 0;
+  color: var(--review-ink);
+  caret-color: var(--cinnabar);
+}
+#username::placeholder {
+  color: var(--soft);
+  opacity: 0.89;
+}
+#entryYearBox::before {
+  content: '';
+  height: 18px;
+  width: 1px;
+  background: var(--entry-rule);
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+#entryYear {
+  cursor: pointer;
+  appearance: none;
+  height: 100%;
+  padding: 0 20px 0 17px;
+  font:
+    400 17px/1.1 Georgia,
+    'Times New Roman',
+    serif;
+  background: transparent;
+  color: var(--review-ink);
+  border: 0;
+  border-radius: 0;
+}
+#entryYear option {
+  background: var(--page);
+  color: var(--review-ink);
+}
+#entryYearBox i {
+  position: absolute;
+  right: 0;
+}
+#entryYearBox i svg {
+  width: 14px;
+  height: 14px;
+}
+#generate {
+  background: #ac3425;
+  color: #fffaf0;
+  border-radius: 6px;
+  height: 50px;
+  min-width: 165px;
+  flex: none;
+  padding-inline: 21px;
+  font-size: 16px;
+  font-weight: 500;
+  gap: 12px;
+  white-space: nowrap;
+}
+#generate:hover {
+  background: #912819;
+}
+#generate svg {
+  width: 18px;
+  height: 18px;
+}
+#startForm[aria-busy='true'] #generate {
+  background: #37423b;
+}
+#startForm[aria-busy='true'] #generate i {
+  display: none;
+}
+.entryLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.entryLinks button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+.entryLinks button:hover {
+  color: var(--cinnabar);
+}
+#importCalendar {
+  border-bottom: 1px solid transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--entry-rule);
+}
+#entryStatus {
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: 14px;
+  text-align: center;
+}
+#entryStatus.problem {
+  color: var(--cinnabar);
+}
+#entryStatus:not([hidden]) + .entryLinks {
+  margin-top: 0;
+}
+@media (max-width: 650px), (max-aspect-ratio: 4/5) {
+  #app.entry.reviewing:not(.flying):not(.clear) {
+    --summary-height: clamp(264px, 34dvh, 348px);
+    min-height: 544px;
+  }
+  #welcome {
+    width: min(85%, 470px);
+    padding-bottom: max(17px, env(safe-area-inset-bottom));
+  }
+  #welcomeTitle {
+    font-size: clamp(22px, 6vw, 29px);
+    margin-bottom: 16px;
+  }
+  #startForm {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .entryField {
+    width: 100%;
+    flex: none;
+    height: 48px;
+    gap: 10px;
+  }
+  #generate {
+    width: 100%;
+    height: 48px;
+  }
+  .entryLinks {
+    margin-top: 8px;
+    gap: 0 10px;
+    font-size: 12px;
+  }
+  #entryStatus {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  #entryYear {
+    padding-inline: 13px 18px;
+  }
+}
+@media (max-width: 370px) {
+  #welcome {
+    width: 88%;
+  }
+  #welcomeTitle {
+    font-size: 21px;
+  }
+  .entryLinks {
+    gap: 0 6px;
+    font-size: 11.5px;
+  }
+  .entryField {
+    padding-left: 2px;
+    gap: 9px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #app.entry.reviewing:not(.flying):not(.clear) {
+    min-height: 320px;
+    --summary-height: clamp(128px, 34dvh, 165px);
+  }
+  #welcome {
+    width: min(86%, 550px);
+    padding-bottom: max(3px, env(safe-area-inset-bottom));
+  }
+  #startForm {
+    flex-direction: row;
+    gap: 15px;
+  }
+  .entryField {
+    height: 43px;
+    flex: 1;
+    width: auto;
+  }
+  #generate {
+    min-width: 134px;
+    width: auto;
+    height: 42px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  #welcomeTitle {
+    font-size: 20px;
+    margin-bottom: 7px;
+  }
+  .entryLinks {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  .entryLinks button {
+    min-height: 32px;
+  }
+  #entryStatus {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+}

@@ -77,6 +77,14 @@ test('browser cache is scoped by user/year and expires, refresh bypasses cache',
   await assert.rejects(loadProfile('test-user', 2024), { code: 'NOT_FOUND' })
 })
 
+test('a new browser never substitutes a built-in profile when a lookup fails', async (t) => {
+  fixture(t, async () => {
+    throw new Error('offline')
+  })
+  await assert.rejects(loadProfile('xuyuanbao666', 2026), { code: 'NETWORK' })
+  await assert.rejects(loadProfile('new-visitor', 2024), { code: 'NETWORK' })
+})
+
 test('switching between years reuses fresh project metadata for the same owner', async (t) => {
   let requests = 0
   fixture(t, async (url) => {

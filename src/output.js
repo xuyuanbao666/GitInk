@@ -25,10 +25,8 @@ export function save(blob, name) {
 }
 export function shareURL(world, settings, flight = false) {
   const url = new URL(homepage)
-  if (!settings.sample) {
-    url.searchParams.set('user', world.login)
-    url.searchParams.set('year', world.year)
-  }
+  url.searchParams.set('user', world.login)
+  url.searchParams.set('year', world.year)
   if (world.month) url.searchParams.set('month', String(world.month))
   if (settings.season !== (world.month ? seasonForMonth(world.month) : 0))
     url.searchParams.set('season', seasons[settings.season])
@@ -60,7 +58,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v2.2.0
+      - uses: xuyuanbao666/GitInk@v2.2.1
         with:
           user: '${world.login}'
           year: '${world.year}'${world.month ? "\n          month: '" + world.month + "'" : ''}

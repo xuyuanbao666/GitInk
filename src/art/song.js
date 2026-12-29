@@ -133,11 +133,11 @@ export function riverBanks(ctx, p, g, world) {
   const b = brushes(ctx, world.seed ^ 9622)
   const n = p.night
   const z = Math.min(W / 1440, H / 810)
-  if (hasInk('banks') && !world.empty && world.repos.length) {
+  if (hasInk('banks') && !world.empty && (world.cover || world.repos.length)) {
     const width = Math.min(W * 0.41, H * 0.61),
       x = W * (skinny ? 0.866 : 0.817)
     const size = width / 760
-    const kind = world.repos.length > 3 ? 'gate' : 'temple'
+    const kind = world.cover || world.repos.length > 3 ? 'gate' : 'temple'
     const y = lake + 0.024 * H
     b.glow(x, y - 0.104 * H, 0.232 * W, H * 0.143, p.mist, 0.73)
     press(ctx, kind, x, y, width, 0, 0.94)
@@ -154,7 +154,7 @@ export function riverBanks(ctx, p, g, world) {
         for (let k = -2; k <= 2; k++)
           b.rect(x + size * (k * 9 - 2), Y - 3 * size, size * 4, size * 8, '#ffda91', n * 0.72)
       }
-    if (world.repos.length > 7)
+    if (world.cover || world.repos.length > 7)
       press(ctx, 'village', W * 0.158, lake - H * 0.013, width * 0.56, 0, 0.43, true)
     if (world.repos.length > 12)
       press(ctx, 'pavilion', W * 0.044, lake + H * 0.036, width * 0.39, 0, 0.83)

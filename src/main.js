@@ -1,9 +1,11 @@
 import './panels.css'
 import './paper.css'
 import './review.css'
+import './entry.css'
+import { cover, mountEntry } from './entry.js'
 import { monthNumber, periodTitle, seasonForMonth, periodLabel } from './period.js'
 import { mountReview } from './review.js'
-import { demoProfile, loadProfile, parseProfile } from './data/index.js'
+import { loadProfile, parseProfile } from './data/index.js'
 import { createWorld, calendarSeal, chapter, clamp, seasonOf } from './world.js'
 import { icon, icons } from './icons.js'
 import { t, l, by, fmt, hours, seasons, countLabel, daysLabel, setLanguage, language } from './i18n.js'
@@ -19,7 +21,7 @@ const root = by('app'),
 const query = new URL(location.href).searchParams
 const wantsPainting =
   query.get('view') === 'scroll' || query.get('view') === 'painting' || query.has('fly')
-root.classList.toggle('reviewing', !wantsPainting)
+
 let initialMonth = 0,
   periodNotice = ''
 try {
@@ -76,8 +78,8 @@ const state = {
   get busy() {
     return Boolean(request) || studio.world !== this.world
   },
-  profile: demoProfile,
-  world: createWorld(demoProfile),
+  profile: null,
+  world: cover,
   showReview: setReview,
   settings: opts,
   selection: 0,
@@ -89,7 +91,6 @@ const state = {
   nature,
   reset,
 }
-state.selection = Math.max(state.world.maxIndex, 0)
 const viewer = (state.viewer = new Viewer(
   opts,
   toast,
@@ -101,6 +102,15 @@ const viewer = (state.viewer = new Viewer(
   clear,
 ))
 const menu = panels(state)
+const entry = mountEntry({
+  menu,
+  query,
+  month: initialMonth,
+  flight: !!arrival,
+  painting: wantsPainting,
+  submit: (login, year) => lookup(login, year, false, initialMonth),
+  cancel: cancelRequest,
+})
 const syncReview = mountReview({
   onMonth: selectMonth,
   openCalendar: menu.story,
@@ -127,7 +137,7 @@ function ready(st) {
   if (st.world !== state.world) return
   st.profile = state.profile
   root.classList.add('ready')
-  by('warming').hidden = false
+  if (!state.profile) return
   if (!request) {
     status()
     lockData(false)
@@ -171,7 +181,7 @@ function redraw(flags) {
   else if (viewer.paused) viewer.step(0)
 }
 function setReview(review) {
-  if (viewer.active || viewer.loading) return
+  if (!state.profile || viewer.active || viewer.loading) return
   root.classList.toggle('reviewing', review)
   flag.hidden = true
   closeClock()
@@ -185,6 +195,7 @@ function setReview(review) {
 }
 function selectMonth(month) {
   if (
+    !state.profile ||
     request ||
     viewer.active ||
     viewer.loading ||
@@ -217,6 +228,16 @@ function choose(profile, message = '', month = state.world.month) {
       profile.source === 'import')
   )
     menu.hide()
+  const entering = !state.profile
+  if (entering) {
+    root.classList.remove('entry')
+    root.classList.toggle('reviewing', !wantsPainting)
+    by('startForm').removeAttribute('aria-busy')
+    by('username').value = ''
+    by('home').title = t('home')
+    by('home').setAttribute('aria-label', t('home'))
+    window.scrollTo(0, 0)
+  }
   const switchingMonth = profile === state.profile && month !== state.world.month
   lockData(true)
   state.profile = profile
@@ -233,7 +254,7 @@ function choose(profile, message = '', month = state.world.month) {
   by('peakTag').hidden = true
   sync(true)
   if (!initial && !switchingMonth) status(t('drawing'))
-  redraw({ instant: switchingMonth })
+  redraw({ instant: entering || switchingMonth })
 }
 function lockData(busy) {
   for (const name of [
@@ -249,27 +270,47 @@ function lockData(busy) {
   for (const button of document.querySelectorAll('[data-do=story],[data-do=saveData],[data-do=takeoff]'))
     button.disabled = busy
 }
+function clearEntryUser() {
+  const url = new URL(location.href)
+  if (!url.searchParams.has('user')) return
+  url.searchParams.delete('user')
+  try {
+    history.replaceState(null, '', url)
+  } catch {}
+}
 function cancelRequest() {
-  arrival = 0
   activeRequest++
   request?.abort()
   request = null
+  if (!state.profile) {
+    entry.setStatus(false)
+    clearEntryUser()
+  }
   by('search').removeAttribute('aria-busy')
   lockData(false)
   status()
 }
 function reset() {
   cancelRequest()
-  opts.season = yearSeason
-  choose(demoProfile, '', 0)
+  if (!state.profile) {
+    entry.focus()
+    return
+  }
+  const url = new URL(location.href)
+  url.search = ''
+  url.hash = ''
+  url.searchParams.set('lang', language())
+  location.replace(url)
 }
 async function lookup(login, year, force = false, month = state.world.month) {
   const id = ++activeRequest
   request?.abort()
   const ctrl = (request = new AbortController())
-  if (initial) document.title = 'GitInk · ' + t('load')
-  status(t('load'))
-  by('search').setAttribute('aria-busy', 'true')
+  if (!state.profile) entry.setStatus(true)
+  else {
+    status(t('load'))
+    by('search').setAttribute('aria-busy', 'true')
+  }
   lockData(true)
   try {
     const p = await loadProfile(login, year, { signal: ctrl.signal, refresh: force })
@@ -279,16 +320,11 @@ async function lookup(login, year, force = false, month = state.world.month) {
   } catch (e) {
     if (id !== activeRequest || e.name === 'AbortError') return
     status()
-    arrival = 0
-    const err = t(e.code || 'NETWORK')
-    toast(err, 5500)
-    if (initial && !studio.image) {
-      if (qSeason < 0) opts.season = 0
-      periodNotice = ''
-      redraw()
-      queuedNotice = err
-    }
-    if (initial) sync(true)
+    const code = e.code || 'NETWORK'
+    if (!state.profile) {
+      entry.setStatus(false, code)
+      clearEntryUser()
+    } else toast(t(code), 5500)
   } finally {
     if (id === activeRequest) {
       request = null
@@ -300,8 +336,8 @@ async function lookup(login, year, force = false, month = state.world.month) {
 function settingsIntoURL() {
   const url = new URL(location.href)
   url.search = ''
-  if (initial && query.has('user') && state.profile.source === 'snapshot' && !studio.image) return
-  if (state.profile.source !== 'import' && state.profile.source !== 'snapshot') {
+  if (!state.profile) return
+  if (state.profile.source !== 'import') {
     url.searchParams.set('user', state.profile.login)
     url.searchParams.set('year', state.profile.year)
   }
@@ -325,6 +361,11 @@ function settingsIntoURL() {
 function sync(updateSearch = false) {
   const w = state.world
   root.dataset.style = opts.style
+  if (!state.profile) {
+    entry.sync()
+    syncTime()
+    return
+  }
   syncReview(w, state.profile)
   by('owner').textContent = '@' + w.login
   by('summary').title =
@@ -398,6 +439,7 @@ function select(index, show = true) {
   updatePin()
 }
 function updatePin() {
+  if (!state.profile) return
   const w = state.world,
     idx = state.selection
   const q = studio.geometry?.peaks[idx]
@@ -457,7 +499,7 @@ function closeClock() {
   by('time').setAttribute('aria-expanded', 'false')
 }
 function bind() {
-  by('year').innerHTML = menu.dateOptions(state.world.year)
+  by('year').innerHTML = menu.dateOptions(cover.year)
   by('year').onchange = () => (by('yr').textContent = by('year').value)
   by('search').onsubmit = (e) => {
     e.preventDefault()
@@ -467,17 +509,7 @@ function bind() {
   by('login').onfocus = (e) => e.target.select()
   by('searchOpen').onclick = menu.editor
   by('more').onclick = menu.options
-  by('home').onclick = () => {
-    if (request) {
-      cancelRequest()
-      if (!studio.image) {
-        sync(true)
-        redraw()
-      }
-    }
-    if (!root.classList.contains('reviewing')) setReview(true)
-    selectMonth(0)
-  }
+  by('home').onclick = reset
   by('summary').onclick = menu.story
   by('share').onclick = menu.exportsPanel
   by('sound').onclick = audio
@@ -565,13 +597,14 @@ function bind() {
     const f = e.target.files[0]
     e.target.value = ''
     if (!f) return
-    if (f.size > 4194304) return toast(t('badFile'))
+    if (f.size > 4194304) return state.profile ? toast(t('badFile')) : entry.setStatus(false, 'badFile')
     try {
       const p = parseProfile(await f.text())
       cancelRequest()
-      choose(p, t('onlyLocal'))
+      choose(p, t('onlyLocal'), state.profile ? state.world.month : initialMonth)
     } catch {
-      toast(t('INVALID_DATA'))
+      if (!state.profile) entry.setStatus(false, 'INVALID_DATA')
+      else toast(t('INVALID_DATA'))
     }
   }
   by('peakPin').onclick = () => select(state.selection, flag.hidden)
@@ -632,6 +665,16 @@ function bind() {
   })
   window.addEventListener('keydown', (e) => {
     if (dialog.open || e.altKey || e.metaKey || e.ctrlKey) return
+    if (!state.profile) {
+      if (e.key === 'Escape' && request) {
+        cancelRequest()
+        entry.focus()
+      } else if (e.key === '/' && !e.target.matches('input,select')) {
+        e.preventDefault()
+        entry.focus()
+      }
+      return
+    }
     if (e.key === 'Escape' && !by('clock').hidden) {
       closeClock()
       return
@@ -737,29 +780,9 @@ const prefer =
   query.get('lang') || pref('locale') || (navigator.language?.startsWith('zh') ? 'zh' : 'en')
 setLanguage(prefer)
 bind()
-const loadUser = query.get('user'),
-  loadYear = query.has('year') ? query.get('year') : new Date().getUTCFullYear()
+const loadUser = query.get('user')
 if (initialMonth && qSeason < 0) opts.season = seasonForMonth(initialMonth)
-if (!loadUser) {
-  if (initialMonth <= state.world.lastMonth) {
-    state.world = createWorld(demoProfile, initialMonth)
-    state.selection = Math.max(0, state.world.maxIndex)
-  } else {
-    opts.season = 0
-    periodNotice = 'FUTURE_MONTH'
-  }
-  if (periodNotice) queuedNotice = t(periodNotice)
-}
-sync(true)
-if (loadUser) {
-  status(t('load'))
-  // A linked profile never masquerades as the demo while the calendar loads.
-  by('warming').hidden = true
-  by('login').value = loadUser.slice(0, 80)
-  if ([...by('year').options].some((o) => o.value === String(loadYear))) {
-    by('year').value = String(loadYear)
-    by('yr').textContent = String(loadYear)
-  }
-  lookup(loadUser, loadYear, false, initialMonth)
-} else redraw()
+sync()
+redraw({ instant: true })
+if (loadUser) lookup(loadUser, query.get('year') ?? cover.year, false, initialMonth)
 requestAnimationFrame(loop)

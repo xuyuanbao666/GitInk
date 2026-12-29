@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { demoProfile, parseProfile } from '../src/data/index.js'
+import { demoProfile } from '../src/data/demo.js'
+import { parseProfile } from '../src/data/profile.js'
 import { createWorld, seasonOf } from '../src/world.js'
 import { layout } from '../src/art/landscape.js'
 import { palette } from '../src/art/palette.js'

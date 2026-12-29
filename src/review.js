@@ -46,7 +46,6 @@ export function mountReview({ onMonth, openCalendar, edit, openPainting, save, v
         : t('points'),
     )
     const caption = []
-    if (profile.source === 'snapshot') caption.push(l('示例', 'Sample'))
     if (profile.source === 'import') caption.push(t('local'))
     if (profile.stale) caption.push(t('cache'))
     if (w.partial) caption.push(t('upto') + ' ' + dayLabel(w.through, zh))

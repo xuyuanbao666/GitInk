@@ -2,7 +2,13 @@ export const seasons = ['spring', 'summer', 'autumn', 'winter']
 export const hours = ['dawn', 'day', 'dusk', 'night']
 export const by = (id) => document.getElementById(id)
 const dict = {
-  home: ['回到年度总结', 'Return to year in review'],
+  home: ['返回首页', 'Return to start'],
+  welcome: ['你的 GitHub 年度总结', 'Your GitHub year in review'],
+  username: ['GitHub 用户名', 'GitHub username'],
+  generate: ['生成年度总结', 'Create recap'],
+  publicOnly: ['仅用公开数据，无需登录', 'Public data, no sign-in'],
+  dataInfo: ['数据与隐私', 'Data and privacy'],
+  emptyLogin: ['请输入你的 GitHub 用户名。', 'Enter your GitHub username.'],
   draw: ['选择账号与年份', 'Choose account and year'],
   paint: ['生成', 'Paint'],
   sound: ['山间环境声', 'River and wind'],
@@ -72,7 +78,7 @@ const dict = {
   ],
   saveData: ['保存全年数据', 'Save year data'],
   saveTip: ['包含已记录的所有月份', 'Includes every recorded month'],
-  reset: ['打开示例画卷', 'Show example landscape'],
+  reset: ['返回首页', 'Return to start'],
   reenter: ['换一个 GitHub 用户', 'Paint a GitHub profile'],
   privacy: [
     '在线查询将向 github-contributions-api.jogruber.de 发送用户名和年份，并向 GitHub 查询公开仓库。也可以直接导入本地数据。',
@@ -140,7 +146,6 @@ const dict = {
   local: ['本地导入', 'Local import'],
   source: ['数据来源', 'Source'],
   cache: ['缓存', 'Cached'],
-  example: ['示例快照', 'Example snapshot'],
   contrib: ['次贡献', 'contributions'],
   active: ['活跃日', 'active days'],
   weeks: ['活跃周', 'active weeks'],

@@ -4,17 +4,19 @@
 
 **Your GitHub year, month by month, painted in Chinese ink.**
 
-[**Year in review ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[July example](https://xuyuanbao666.github.io/GitInk/?month=7&lang=en)　·　[Sword flight](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=en)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[简体中文](README.zh-CN.md)
+[**Create my recap ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[My July](https://xuyuanbao666.github.io/GitInk/?month=7&lang=en)　·　[Sword flight](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=en)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[简体中文](README.zh-CN.md)
 
-<a href="https://xuyuanbao666.github.io/GitInk/?lang=en"><img src="docs/media/recap-en.jpg" alt="An ink landscape above a year of GitHub contributions, active days, longest streak and a monthly timeline" width="900"></a>
+<a href="https://xuyuanbao666.github.io/GitInk/?lang=en"><img src="docs/media/recap-en.jpg" alt="An ink landscape above a blank GitHub username field and year selector" width="900"></a>
 
 </div>
 
 ## Your year at a glance
 
-1. Open [GitInk](https://xuyuanbao666.github.io/GitInk/?lang=en) and select the **@username** at the top to enter a public GitHub login and choose a year. No sign-in or API key required.
+1. Open [GitInk](https://xuyuanbao666.github.io/GitInk/?lang=en), enter your GitHub username, choose a year and select **Create recap**. No sign-in or API key required.
 2. Select a **month** to see its landscape and busiest day. Choose **Year** to return. Select the numbers to open the daily calendar.
 3. Open **Share recap** to save a 1440 × 1980 PNG or copy a link to the selected period. Local imports stay on your device.
+
+The [start page](https://xuyuanbao666.github.io/GitInk/) opens with an empty username field. Use it to invite friends. A shared recap URL with `?user=…` opens that account. Select the GitInk logo to start over.
 
 GitInk fetches a full calendar in one lookup and switches months locally. The annual streak can cross months. A monthly streak counts only days within that month. Months past the cutoff are dimmed. Months with zero activity stay available.
 
@@ -63,7 +65,7 @@ Choose **Painting → Share → Animated profile image**, commit `gitink.svg` be
 For automatic updates, use the [complete workflow](docs/action.md). The Action renders the image. Your workflow decides whether to commit it. Switch `style` from `ink` (default) to `mineral` for blue and green washes.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.2.0
+- uses: xuyuanbao666/GitInk@v2.2.1
   with:
     user: ${{ github.repository_owner }}
     style: ink
@@ -101,13 +103,13 @@ npm run paint -- --demo --month 7 --output july.png
 | `npm test` | Calendar, cache, artwork, CLI, profile Action and simulated flights. |
 | `npm run test:ui` | Desktop, touch and offline checks after both builds. Uses Edge on Windows, Chrome elsewhere, or `BROWSER_PATH`. |
 
-Both painting and flight use Canvas 2D. Video export needs MediaRecorder. **More options** includes low power and reduced motion settings. The offline edition includes the example and full renderer. New lookups need an internet connection.
+Both painting and flight use Canvas 2D. Video export needs MediaRecorder. **More options** includes low power and reduced motion settings. The offline edition opens with the same empty form. Import a local JSON or calendar HTML file to use it without a connection. New account lookups require internet access.
 
 ## How to read the landscape
 
 - Weeks begin on Monday and stay within the selected year or month. A peak’s reference height scales with the square root of that week’s total. Overlap and decorative ridges affect what you see. Select a peak for exact counts.
 - Quiet periods deepen the mist. Public repositories add buildings, known stars add starlight and releases light lanterns. Visual counts are capped. Metadata reflects the lookup date, even for earlier years.
-- The example is a dated public snapshot. An empty year or month has no contribution peaks. A failed lookup never substitutes another account’s data.
+- The web app never loads a default account. An empty year or month has no contribution peaks. A failed lookup never substitutes another account’s data.
 - The browser sends the username and year to the independent [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) and requests public repository metadata from GitHub. The CLI reads GitHub’s public calendar directly. Public counts can include anonymized private activity. Local imports stay on your device. [Data coverage, privacy and limits](docs/data.md).
 
 [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Third-party notices and fonts](THIRD_PARTY.md) · Independent of GitHub.

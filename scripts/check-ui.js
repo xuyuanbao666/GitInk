@@ -6,6 +6,19 @@ import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { demoProfile } from '../src/data/demo.js'
+
+// 2015 and 2026 start on the same weekday. Use a complete past year so the
+// browser test is independent of the runner clock and external services.
+const counts = Object.fromEntries(demoProfile.days.map((d) => [d.date.slice(5), d.count]))
+const visitor = {
+  login: 'test-visitor',
+  year: 2015,
+  days: Array.from({ length: 365 }, (_, i) => {
+    const date = new Date(Date.UTC(2015, 0, i + 1)).toISOString().slice(0, 10)
+    return { date, count: counts[date.slice(5)] || 0 }
+  }),
+}
 
 // A blank canvas can return a 2D context. Sample a row of the scene to check for ink and movement.
 function readFlightFrame(canvas) {
@@ -116,21 +129,84 @@ try {
     page.setDefaultTimeout(process.env.CI ? 90000 : 30000)
     console.log('Checking', entry.width, entry.height, portable ? 'offline' : 'web')
     page.on('console', (msg) => {
-      if (msg.type() === 'error') console.error(msg.text().slice(0, 250))
+      if (msg.type() === 'error' && msg.location().url !== calendarURL)
+        console.error(msg.text().slice(0, 250))
     })
     page.on('pageerror', (e) => errors.push(e.message))
+    const apiCalls = []
+    const calendarURL = 'https://github-contributions-api.jogruber.de/v4/test-visitor?y=2015'
+    const reposURL =
+      'https://api.github.com/users/test-visitor/repos?type=owner&per_page=100&sort=updated'
+    let failLookup = true
+    if (!portable) {
+      await page.route(
+        (url) => url.href === calendarURL,
+        (r) =>
+          r.fulfill({
+            status: failLookup ? 404 : 200,
+            json: visitor,
+            headers: { 'Access-Control-Allow-Origin': '*' },
+          }),
+      )
+      await page.route(
+        (url) => url.href === reposURL,
+        (r) => r.fulfill({ json: [], headers: { 'Access-Control-Allow-Origin': '*' } }),
+      )
+    }
     page.on('request', (r) => {
-      if (/^https?:/.test(r.url()) && !r.url().startsWith(origin)) errors.push(r.url())
+      if (!portable && [calendarURL, reposURL].includes(r.url())) apiCalls.push(r.url())
+      else if (/^https?:/.test(r.url()) && !r.url().startsWith(origin)) errors.push(r.url())
     })
     const click = (q) => page.locator(q).click()
     await page.goto(entry.url)
     await page.waitForSelector('#app.ready')
-    await page.waitForFunction(
-      () =>
-        document.getElementById('warming').getBoundingClientRect().width === 0 ||
-        getComputedStyle(document.getElementById('warming')).visibility === 'hidden',
-    )
-    assert.equal(await page.textContent('#owner'), '@xuyuanbao666')
+    console.log('Checking blank entry and visitor-only lookups')
+    const checkEntry = async () => {
+      await page.waitForSelector('#app.entry #username')
+      assert.equal(await page.inputValue('#username'), '')
+      assert.equal(await page.inputValue('#login'), '')
+      assert.equal(await page.textContent('#owner'), '')
+      assert.equal(await page.textContent('#profileName'), '')
+      assert(!(await page.isVisible('#recap')))
+      assert(!(await page.isVisible('#pickAccount')))
+      assert.doesNotMatch(await page.innerText('body'), /xuyuanbao666/i)
+      assert(!new URL(page.url()).searchParams.has('user'))
+    }
+    await checkEntry()
+    await click('#generate')
+    await page.waitForSelector('#entryStatus.problem')
+    await page.fill('#username', 'not a valid login')
+    await page.press('#username', 'Enter')
+    await page.waitForSelector('#entryStatus.problem')
+    assert.deepEqual(apiCalls, [])
+    if (portable) {
+      const pick = page.waitForEvent('filechooser')
+      await click('#importCalendar')
+      await (
+        await pick
+      ).setFiles({
+        name: 'visitor.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(visitor)),
+      })
+    } else {
+      await page.fill('#username', '@test-visitor')
+      await page.selectOption('#entryYear', '2015')
+      await click('#generate')
+      await page.waitForSelector('#entryStatus.problem')
+      assert(!(await page.isVisible('#recap')))
+      assert.equal(await page.inputValue('#username'), '@test-visitor')
+      assert.equal(await page.textContent('#owner'), '')
+      failLookup = false
+      await page.press('#username', 'Enter')
+    }
+    await page.waitForSelector('#app.ready:not(.entry) #reportShare:enabled')
+    assert.equal(await page.textContent('#owner'), '@test-visitor')
+    if (!portable) {
+      assert.equal(new URL(page.url()).searchParams.get('user'), 'test-visitor')
+      assert.equal(apiCalls.filter((u) => u === calendarURL).length, 2)
+    }
+    const callsAfterLookup = apiCalls.length
     if (portable) {
       const embedded = await page.evaluate(() =>
         Object.values(JSON.parse(document.getElementById('brush-library').textContent)),
@@ -151,8 +227,8 @@ try {
     assert.deepEqual(await summaryValues(), ['451', '20', '6'])
     assert.match(await page.textContent('#reviewLine'), /42%/)
     await click('#pickAccount')
-    assert.equal(await page.inputValue('#editor input'), 'xuyuanbao666')
-    assert.equal(await page.inputValue('#editor select'), '2026')
+    assert.equal(await page.inputValue('#editor input'), 'test-visitor')
+    assert.equal(await page.inputValue('#editor select'), '2015')
     await click('#dismiss')
     await click('[data-month="7"]')
     assert.deepEqual(await summaryValues(), ['188', '3', '3'])
@@ -163,14 +239,14 @@ try {
     assert.equal(await page.locator('#cal.monthCalendar button').count(), 31)
     assert.equal(await page.locator('#cal .record').textContent(), '9')
     await click('#cal button.record')
-    assert.match(await page.textContent('#detailDay'), /2026-07-09.*114/)
+    assert.match(await page.textContent('#detailDay'), /2015-07-09.*114/)
     await click('#dismiss')
     await click('#reportShare')
     await page.locator('#saved-preview').evaluate((img) => img.decode())
     const savePng = page.waitForEvent('download')
     await click('#saveReview')
     const result = await savePng
-    assert.match(result.suggestedFilename(), /2026-07-recap\.png$/)
+    assert.match(result.suggestedFilename(), /2015-07-recap\.png$/)
     const png = await readFile(await result.path())
     assert.deepEqual(
       [png.readUInt32BE(0), png.readUInt32BE(16), png.readUInt32BE(20)],
@@ -261,8 +337,8 @@ try {
     assert.equal(await page.locator('#linkReview').count(), 0)
     await click('#dismiss')
     await click('#home')
-    assert.equal(await page.getAttribute('[data-month="0"]', 'aria-pressed'), 'true')
-    assert.equal(await page.textContent('#profileName'), '@quiet')
+    await checkEntry()
+    assert.equal(apiCalls.length, callsAfterLookup)
     assert.deepEqual(errors, [])
     await page.close()
     console.log(

@@ -8,7 +8,7 @@ The landscape encodes daily counts from a [public GitHub profile](https://docs.g
 
 - **Web app.** A lookup sends the public login and calendar year to [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api), an independent service at `github-contributions-api.jogruber.de`. The browser also requests public project metadata from `api.github.com`. These cross-origin requests omit cookies and carry no access token. The service can cache a calendar for an hour. A refresh in GitInk skips the app's own cached copy.
 - **CLI and GitHub Actions.** The calendar comes from [GitHub's public calendar HTML](https://github.com/users/xuyuanbao666/contributions?from=2026-01-01&to=2026-12-31), fetched anonymously. Counts are read from the associated day labels. GitInk rejects a missing count instead of guessing from the square's color.
-- **Offline.** The included [demo snapshot](../src/data/snapshot.js) records its own date. Imported JSON and HTML are parsed locally. The import path makes no network request and never executes embedded markup.
+- **Offline.** The start page and offline edition have no preselected profile. The historical [demo snapshot](../src/data/snapshot.js) is used by the CLI and tests only. Imported JSON and HTML are parsed locally. The import path makes no network request and never executes embedded markup.
 
 A year begins on January 1. An in-progress year stops at the recorded cutoff. Select a month to narrow the calendar using UTC dates. Weeks start on Monday. The first and last week and all streaks are clipped to the selected period, including leap days. Annual and monthly total counts use the same daily records. Only weeks with activity become contribution peaks. An empty year can still have scenery. Missing calendars, unreadable dates and invalid responses raise errors.
 
@@ -27,7 +27,7 @@ A missing total is `null` and a verified zero is `0`. If repository metadata is 
 
 ## Local storage
 
-The browser reuses the same username and year for one hour. A second year for the same user can share the fresh repository counts. If a connection fails, GitInk may show a saved copy for the **same** username and year, marked stale. The built-in author snapshot can only substitute for its own login and year. Up to 16 calendar entries are stored under `gitink.calendar.v1.` keys in local storage. Entries older than 30 days are ignored and pruned on later writes. Remove those keys to clear the cache. Storage restrictions do not prevent a fresh lookup.
+The browser reuses the same username and year for one hour. A second year for the same user can share the fresh repository counts. If a connection fails, GitInk may show a saved copy for the **same** username and year, marked stale. Without a matching saved calendar the app reports an error and leaves the form available. Up to 16 calendar entries are stored under `gitink.calendar.v1.` keys in local storage. Entries older than 30 days are ignored and pruned on later writes. Remove those keys to clear the cache. Storage restrictions do not prevent a fresh lookup.
 
 ## Import a calendar
 
@@ -54,6 +54,8 @@ You can also import a GitInk profile, the flat JSON from GitHub Contributions AP
 This is a format example. The numbers above are illustrative. Use unique ISO dates and whole, nonnegative counts. Keep the input below 4 MiB. A login in the file takes precedence over a fallback login. Remove any fields you would not want to share before publishing a file.
 
 ## 数据来源与离线导入
+
+网页和通用离线版均不内置作者日历。打开首页或仅指定年份、月份时，不会发起账号查询。提交用户名或打开带 `user` 的分享链接才会读取相应的日历。命令行的 `--demo` 使用独立的历史示例。
 
 年报与月报使用同一份按 UTC 日期排列的日历。月报只统计该月到截止日为止的贡献，跨月的活跃周与连续记录在月初、月末截断，闰日照常计入。切换月份不会重新查询。保存数据时始终保留全年记录，导出的总结图只显示当前选择的时段。
 

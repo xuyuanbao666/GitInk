@@ -24,14 +24,13 @@
     <link rel="stylesheet" href="./src/ui.css" />
   </head>
   <body>
-    <main id="app" class="reviewing">
+    <main id="app" class="reviewing entry">
       <canvas id="painting" aria-label="GitInk"></canvas>
       <div id="sky" hidden></div>
       <div id="shade"></div>
       <noscript
         >GitInk 需要启用 JavaScript 来绘制山河。Enable JavaScript to paint the landscape.</noscript
       >
-      <div id="warming" role="status"><img src="./seal.svg" width="44" height="44" alt="" />GitInk</div>
       <header id="header" class="ink-ui">
         <button class="wordmark" id="home" data-tip="home">
           <img src="./seal.svg" alt="" width="36" height="36" /><span>GitInk</span>
@@ -48,7 +47,6 @@
             maxlength="80"
             required
             placeholder="GitHub username"
-            value="xuyuanbao666"
           />
           <label id="yearbox"
             ><span id="yr"></span><i data-icon="down"></i
@@ -120,9 +118,43 @@
       <div id="steer" hidden><span id="knob"></span></div>
       <button id="boost" class="ink-ui" hidden data-icon="boost" data-tip="boost"></button>
       <div id="track" role="status" aria-live="polite" hidden></div>
+      <section id="welcome" aria-labelledby="welcomeTitle">
+        <h2 id="welcomeTitle" data-t="welcome"></h2>
+        <form id="startForm" autocomplete="off" novalidate>
+          <div class="entryField">
+            <label for="username"
+              ><i data-icon="github"></i><span class="sr" data-t="username"></span
+            ></label>
+            <input
+              id="username"
+              type="text"
+              name="username"
+              autocapitalize="none"
+              autocorrect="off"
+              autocomplete="off"
+              spellcheck="false"
+              enterkeyhint="go"
+              maxlength="80"
+              required
+              aria-describedby="entryStatus"
+            />
+            <label id="entryYearBox">
+              <select id="entryYear" aria-label="Year"></select>
+              <i data-icon="down"></i>
+            </label>
+          </div>
+          <button id="generate" type="submit"><span></span><i data-icon="arrow"></i></button>
+        </form>
+        <div id="entryStatus" role="status" aria-live="polite" hidden></div>
+        <div class="entryLinks">
+          <button id="dataInfo" data-t="publicOnly" type="button"></button>
+          <span aria-hidden="true">·</span>
+          <button id="importCalendar" type="button" data-t="import"></button>
+        </div>
+      </section>
       <section id="recap" class="reviewOnly ink-ui">
         <div class="reportBody" aria-live="polite" aria-atomic="true">
-          <div class="intro" aria-live="polite" aria-atomic="true">
+          <div class="intro">
             <div class="titleLine">
               <h2 id="journalTitle"></h2>
               <small id="cutoff"></small>

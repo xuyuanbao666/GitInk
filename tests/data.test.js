@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { demoProfile, parseProfile } from '../src/data/index.js'
+import { demoProfile } from '../src/data/demo.js'
+import { parseProfile } from '../src/data/profile.js'
 import { normalize, validYear, validLogin } from '../src/data/profile.js'
 
 test('the bundled calendar is a real, reproducible snapshot, independent of timezone', () => {

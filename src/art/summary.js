@@ -48,7 +48,6 @@ export function printSummary(ctx, painting, world, settings, zh) {
   ctx.fillStyle = ink
   ctx.fillText('@' + world.login, 90, 1902, 725)
   const notes = []
-  if (settings.sample) notes.push(zh ? '示例' : 'Sample')
   if (world.partial) notes.push((zh ? '截至 ' : 'Through ') + dayLabel(world.through, zh))
   notes.push('GitInk')
   ctx.textAlign = 'right'

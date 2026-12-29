@@ -4,7 +4,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { fileURLToPath } from 'node:url'
 import { brew, studies, registerInk, hasInk, prints, press } from '../src/art/impressions.js'
 import { paintBase } from '../src/art/landscape.js'
-import { demoProfile } from '../src/data/index.js'
+import { demoProfile } from '../src/data/demo.js'
 import { createWorld } from '../src/world.js'
 
 test('ink studies cover the brush catalogue without painting white rectangles', async () => {

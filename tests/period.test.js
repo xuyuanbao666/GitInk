@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { demoProfile, parseProfile } from '../src/data/index.js'
+import { demoProfile } from '../src/data/demo.js'
+import { parseProfile } from '../src/data/profile.js'
 import { createWorld } from '../src/world.js'
 import { shareURL, snippets } from '../src/output.js'
 import {
@@ -120,7 +121,7 @@ test('empty, partial, single-day and tied periods avoid invented peak dates', ()
   assert.match(summaryLine(apr, true), /截至 4 月 12 日/)
 })
 
-test('public, example, painting, flight, and Action links preserve the chosen month', () => {
+test('public, painting, flight, and Action links preserve the chosen month', () => {
   const w = createWorld(demoProfile, 7)
   const opts = { style: 'ink', season: 1, hour: 16.8 }
   const publicLink = new URL(shareURL(w, opts))
@@ -128,10 +129,6 @@ test('public, example, painting, flight, and Action links preserve the chosen mo
   assert.equal(publicLink.searchParams.get('year'), '2026')
   assert.equal(publicLink.searchParams.get('month'), '7')
   assert(!publicLink.searchParams.has('season'))
-  const example = new URL(shareURL(w, { ...opts, sample: true }))
-  assert(!example.searchParams.has('user'))
-  assert(!example.searchParams.has('year'))
-  assert.equal(example.searchParams.get('month'), '7')
   const paint = new URL(shareURL(w, { ...opts, season: 3, painting: true }))
   assert.equal(paint.searchParams.get('season'), 'winter')
   assert.equal(paint.searchParams.get('view'), 'painting')

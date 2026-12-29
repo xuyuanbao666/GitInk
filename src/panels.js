@@ -66,7 +66,7 @@ export function panels(app) {
       <input type="text" maxlength="80" value="${safe(by('login').value)}" autocapitalize="none" spellcheck="false" aria-label="GitHub username" placeholder="GitHub" required>
       <select aria-label="${t('year')}">${dateOptions(+by('year').value)}</select>
       <button class="btn" type="submit">${onReview() ? l('查看', 'View') : t('paint')}</button>
-    </form><p>${t('privacy')}</p>${row('import', 'file', t('importTip'))}${app.profile.source === 'snapshot' ? '' : row('reset', 'peak')}`,
+    </form><p>${t('privacy')}</p>${row('import', 'file', t('importTip'))}${row('reset', 'peak')}`,
     )
     const form = by('editor')
     form.elements[0].focus()
@@ -141,6 +141,22 @@ export function panels(app) {
       for (const item of inside.querySelectorAll('[data-do=story],[data-do=saveData],[data-do=takeoff]'))
         item.disabled = true
   }
+  function dataInfo() {
+    pane(
+      'dataInfo',
+      t('dataInfo'),
+      '<p>' +
+        t('privacy') +
+        '</p><p>' +
+        l(
+          '只会复用你查询过的同一账号、同一年的日历。生成的公开链接包含用户名和年份。',
+          'Only a matching account and year can be reused from local storage. A shared link contains the username and year.',
+        ) +
+        '</p><p>' +
+        t('onlyLocal') +
+        '</p>',
+    )
+  }
   function guide() {
     pane(
       'guide',
@@ -182,8 +198,7 @@ export function panels(app) {
     const w = app.world,
       p = app.profile,
       zh = language() === 'zh'
-    const origin =
-      p.source === 'import' ? t('local') : p.source === 'snapshot' ? t('example') : safe(p.source)
+    const origin = p.source === 'import' ? t('local') : safe(p.source)
     const first = (new Date(w.from).getUTCDay() + 6) % 7
     const peak = w.busiest
     const highlight = peak
@@ -269,7 +284,7 @@ export function panels(app) {
     const w = app.world,
       profile = app.profile,
       zh = language() === 'zh'
-    const options = { ...app.settings, sample: profile.source === 'snapshot' }
+    const options = { ...app.settings }
     pane(
       'recapShare',
       periodTitle(w, zh),
@@ -518,5 +533,16 @@ export function panels(app) {
     }
     if (act === 'takeoff') app.viewer.launch(app.world, Number.isInteger(at) ? at : 0)
   })
-  return { hide, editor, options, guide, controls, story, exportsPanel, exportReport, dateOptions }
+  return {
+    hide,
+    editor,
+    options,
+    guide,
+    dataInfo,
+    controls,
+    story,
+    exportsPanel,
+    exportReport,
+    dateOptions,
+  }
 }

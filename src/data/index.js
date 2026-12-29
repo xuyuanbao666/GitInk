@@ -1,9 +1,7 @@
 import { normalize, repoMetadata, validLogin, validYear } from './profile.js'
 import { checkAbort, request, publicRepositories, withMetadata } from './network.js'
-import snapshot from './snapshot.js'
 
 export { parseProfile } from './profile.js'
-export const demoProfile = normalize(snapshot, undefined, undefined, 'snapshot')
 
 export const calendarHost = 'github-contributions-api.jogruber.de'
 const CACHE = 'gitink.calendar.v1.'
@@ -115,11 +113,8 @@ export async function loadProfile(
     return data
   } catch (error) {
     checkAbort(signal)
-    const fallback =
-      existing ??
-      (keyFor(login, year) === keyFor(demoProfile.login, demoProfile.year) ? demoProfile : null)
-    if (fallback && ['NETWORK', 'TIMEOUT', 'RATE_LIMIT'].includes(error?.code)) {
-      return { ...fallback, stale: true, warnings: [...fallback.warnings, error.code] }
+    if (existing && ['NETWORK', 'TIMEOUT', 'RATE_LIMIT'].includes(error?.code)) {
+      return { ...existing, stale: true, warnings: [...existing.warnings, error.code] }
     }
     throw error
   } finally {
