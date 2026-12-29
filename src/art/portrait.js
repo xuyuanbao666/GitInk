@@ -1,5 +1,6 @@
 import qrCode from 'qrcode-generator'
 import { brushes } from './brush.js'
+import { periodKey } from '../period.js'
 import { inscription } from './motion.js'
 import { palette } from './palette.js'
 
@@ -98,7 +99,7 @@ export function portrait(ctx, world, settings, url, zh) {
   signature(ctx, world.login, url ? 845 : 1280, mineral)
   ctx.font = '600 46px Cormorant, Georgia, serif'
   ctx.fillStyle = accent
-  ctx.fillText('GitInk   /   ' + world.year, 87, 2100)
+  ctx.fillText('GitInk   /   ' + periodKey(world), 87, 2100)
   const n = world.empty ? 0 : world.peaks.length
   ctx.fillStyle = detail
   ctx.font = (mineral ? '400 39px ' : zh ? '500 39px ' : '600 44px ') + type
@@ -126,7 +127,7 @@ export function portrait(ctx, world, settings, url, zh) {
   } else {
     ctx.font = '600 40px Cormorant, Georgia, serif'
     ctx.fillStyle = ink
-    ctx.fillText('GitInk   ·   A year in ink', 88, 2420)
+    ctx.fillText(world.month ? 'GitInk   ·   A month in ink' : 'GitInk   ·   A year in ink', 88, 2420)
   }
   ctx.restore()
 }

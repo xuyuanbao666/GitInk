@@ -1,12 +1,14 @@
-import { by, l, t, fmt, seasons, language } from './i18n.js'
+import { by, l, t, fmt, seasons, language, countLabel } from './i18n.js'
 import { cardSvg } from './art/card.js'
 import { animate, inscription } from './art/motion.js'
 import { paint, surface } from './art/studio.js'
 import { layout } from './art/landscape.js'
 import { clamp } from './world.js'
+import { periodKey, periodLabel, dayLabel, seasonForMonth } from './period.js'
+import { printSummary } from './art/summary.js'
 export const homepage = 'https://xuyuanbao666.github.io/GitInk/'
 export const codebase = 'https://github.com/xuyuanbao666/GitInk'
-const stem = (world) => 'GitInk-' + world.login + '-' + world.year
+const stem = (world) => 'GitInk-' + world.login + '-' + periodKey(world)
 export const imageBlob = (canvas, type = 'image/png') =>
   new Promise((ok, no) =>
     canvas.toBlob((blob) => (blob ? ok(blob) : no(new Error('Failed to encode image'))), type, 0.95),
@@ -23,15 +25,18 @@ export function save(blob, name) {
 }
 export function shareURL(world, settings, flight = false) {
   const url = new URL(homepage)
-  url.search = new URLSearchParams({
-    user: world.login,
-    year: world.year,
-    season: seasons[settings.season],
-    hour: settings.hour.toFixed(1),
-    lang: language(),
-  })
+  if (!settings.sample) {
+    url.searchParams.set('user', world.login)
+    url.searchParams.set('year', world.year)
+  }
+  if (world.month) url.searchParams.set('month', String(world.month))
+  if (settings.season !== (world.month ? seasonForMonth(world.month) : 0))
+    url.searchParams.set('season', seasons[settings.season])
+  if (Math.abs(settings.hour - 16.8) > 0.045) url.searchParams.set('hour', settings.hour.toFixed(1))
+  url.searchParams.set('lang', language())
   if (settings.style === 'mineral') url.searchParams.set('style', 'mineral')
   if (flight) url.searchParams.set('fly', '1')
+  else if (settings.painting) url.searchParams.set('view', 'painting')
   return url.href
 }
 export function snippets(world, settings, local) {
@@ -55,10 +60,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v2.1.0
+      - uses: xuyuanbao666/GitInk@v2.2.0
         with:
           user: '${world.login}'
-          year: '${world.year}'
+          year: '${world.year}'${world.month ? "\n          month: '" + world.month + "'" : ''}
           style: ${settings.style === 'mineral' ? 'mineral' : 'ink'}
           season: ${seasons[settings.season]}
           hour: '${settings.hour.toFixed(1)}'
@@ -113,6 +118,25 @@ export async function artwork(world, settings, format, signal, report) {
     src.close?.()
   }
 }
+export async function recapPng(world, settings, zh, signal) {
+  const w = 1440,
+    h = 1320
+  await document.fonts.ready
+  aborted(signal)
+  const src = await paint(world, settings, w, h)
+  try {
+    aborted(signal)
+    const art = surface(w, h),
+      output = surface(w, 1980)
+    animate(art.getContext('2d'), src, world, settings, layout(world, w / h), 0)
+    printSummary(output.getContext('2d'), art, world, settings, zh)
+    const blob = await imageBlob(output)
+    aborted(signal)
+    return { blob, name: stem(world) + '-recap.png' }
+  } finally {
+    src.close?.()
+  }
+}
 export function videoType() {
   if (!HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) return ''
   return (
@@ -141,12 +165,34 @@ async function movie(world, settings, signal, report) {
     incomingCtx = incoming.getContext('2d', { alpha: false })
   const cuts = [],
     chunks = []
+  const zh = language() === 'zh'
+  const all = world.month ? world.days.map((d) => d.count) : world.months.slice(0, world.lastMonth)
+  const maxValue = Math.max(...all, 1)
+  const captions = [
+    countLabel(world.total),
+    zh
+      ? '活跃 ' + world.active + ' 天'
+      : world.active + (world.active === 1 ? ' active day' : ' active days'),
+    zh
+      ? '最长连续 ' + world.longest + ' 天'
+      : 'Best streak   ·   ' + world.longest + (world.longest === 1 ? ' day' : ' days'),
+    world.busiest
+      ? (zh ? '单日最高' : 'Peak') +
+        '   ·   ' +
+        dayLabel(world.busiest.date, zh) +
+        '   ·   ' +
+        countLabel(world.busiest.count)
+      : countLabel(0),
+  ]
+  const quarters = Array.from({ length: 4 }, (_, i) =>
+    world.months.slice(i * 3, i * 3 + 3).reduce((a, b) => a + b, 0),
+  )
   let recorder, stream
   try {
     await document.fonts.ready
     for (const [index, hour] of [6.3, 11.6, 16.8, 22].entries()) {
       aborted(signal)
-      const params = { ...settings, season: index, hour }
+      const params = { ...settings, season: world.month ? settings.season : index, hour }
       const image = await paint(world, params, w, h)
       cuts.push({ params, image })
       report((index + 1) * 0.04)
@@ -181,25 +227,19 @@ async function movie(world, settings, signal, report) {
       ctx.textAlign = 'left'
       ctx.font = '600 38px Cormorant, Georgia, serif'
       ctx.fillText('@' + world.login, 52, h - 58, 490)
-      const seasonTotal = world.months.slice(idx * 3, idx * 3 + 3).reduce((a, b) => a + b, 0)
-      ctx.font = '600 26px Cormorant, Georgia, serif'
+      const caption =
+        !world.month && world.lastMonth === 12
+          ? seconds < 13.45
+            ? (zh ? '第' + (idx + 1) + '季度' : 'Q' + (idx + 1)) + '   ·   ' + countLabel(quarters[idx])
+            : countLabel(world.total)
+          : captions[idx]
+      ctx.font = zh ? '400 24px "Songti SC", SimSun, serif' : '600 26px Cormorant, Georgia, serif'
       ctx.textAlign = 'right'
-      ctx.fillText(
-        world.year +
-          '   /   ' +
-          (seconds < 13.45 ? 'Q' + (idx + 1) + '   ·   ' + fmt(seasonTotal) : fmt(world.total)) +
-          ' contributions',
-        w - 52,
-        h - 55,
-      )
-      for (let j = 0; j < 12; j++) {
-        ctx.fillStyle = j <= Math.floor(pos * 12) ? '#eac17d' : '#dceac955'
-        ctx.fillRect(
-          52 + 98 * j,
-          h - 31,
-          93,
-          2 + 8 * Math.sqrt(world.months[j] / Math.max(...world.months, 1)),
-        )
+      ctx.fillText(periodLabel(world, zh) + '   /   ' + caption, w - 52, h - 55, 654)
+      const cell = 1176 / all.length
+      for (let j = 0; j < all.length; j++) {
+        ctx.fillStyle = j <= Math.floor(pos * all.length) ? '#eac17d' : '#dceac955'
+        ctx.fillRect(52 + cell * j, h - 31, cell - 4, 2 + 8 * Math.sqrt(all[j] / maxValue))
       }
       if (seconds < 0.36) {
         ctx.fillStyle = 'rgba(247,236,207,' + (1 - seconds / 0.36) + ')'
@@ -247,7 +287,11 @@ async function movie(world, settings, signal, report) {
       raf = requestAnimationFrame(loop)
     })
     if (!blob.size) throw new Error('Recording empty')
-    return { blob, name: stem(world) + '-seasons.' + (type.includes('mp4') ? 'mp4' : 'webm') }
+    return {
+      blob,
+      name:
+        stem(world) + (world.month ? '-month.' : '-seasons.') + (type.includes('mp4') ? 'mp4' : 'webm'),
+    }
   } finally {
     if (recorder && recorder.state !== 'inactive') recorder.stop()
     stream?.getTracks().forEach((track) => track.stop())

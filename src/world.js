@@ -1,3 +1,4 @@
+import { bounds } from './period.js'
 // A landscape is reproducible. Geometry depends only on the login, year and public activity.
 const DAY = 86400000
 export const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x))
@@ -11,12 +12,22 @@ export function random(seed) {
   return () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296
 }
 export const iso = (time) => new Date(time).toISOString().slice(0, 10)
-export function createWorld(profile) {
-  const { login, year, days, repos = [], stars, releases } = profile
-  const first = Date.UTC(year, 0, 1)
-  const through = Date.parse(profile.through || days.at(-1)?.date || year + '-12-31')
+export function createWorld(profile, month = 0) {
+  const { login, year, repos = [], stars, releases } = profile
+  const period = bounds(profile, month)
+  const first = Date.parse(period.from)
+  const through = Date.parse(period.through)
+  const days = profile.days.filter((day) => day.date >= period.from && day.date <= period.through)
   const all = new Map()
   const months = Array(12).fill(0)
+  for (const { date, count } of profile.days) {
+    if (date <= period.cutoff) months[Number(date.slice(5, 7)) - 1] += count
+  }
+  let streakStart = null,
+    streakEnd = null,
+    busiestTies = 0,
+    firstActive = null,
+    lastActive = null
   let active = 0,
     total = 0,
     chain = 0,
@@ -40,9 +51,17 @@ export function createWorld(profile) {
     total += count
     chain = prev + DAY === day ? chain + 1 : 1
     prev = day
-    longest = Math.max(longest, chain)
-    months[Number(date.slice(5, 7)) - 1] += count
-    if (!busiest || count > busiest.count) busiest = { date, count }
+    if (chain > longest) {
+      longest = chain
+      streakStart = iso(day - (chain - 1) * DAY)
+      streakEnd = date
+    }
+    firstActive ??= date
+    lastActive = date
+    if (!busiest || count > busiest.count) {
+      busiest = { date, count }
+      busiestTies = 1
+    } else if (count === busiest.count) busiestTies++
     w.days++
     w.value += count
     w.streak = Math.max(chain, w.streak)
@@ -58,7 +77,14 @@ export function createWorld(profile) {
   return {
     login,
     year,
-    seed: hash(login.toLowerCase() + '/' + year),
+    ...period,
+    days,
+    streakStart,
+    streakEnd,
+    busiestTies,
+    firstActive,
+    lastActive,
+    seed: hash(login.toLowerCase() + '/' + year + (period.month ? '/' + period.month : '')),
     peaks,
     high,
     maxIndex,
@@ -71,7 +97,6 @@ export function createWorld(profile) {
     repos,
     stars,
     releases,
-    through: iso(through),
     empty: !total,
     knownStars: stars ?? repos.reduce((n, r) => n + (r.stars || 0), 0),
     knownReleases: releases ?? repos.reduce((n, r) => n + (r.releases || 0), 0),

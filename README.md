@@ -2,28 +2,31 @@
 
 # GitInk · 码上山河
 
-**Turn your GitHub contribution graph into a Chinese ink painting. Ride a flying sword across your year.**
+**Your GitHub year, month by month, painted in Chinese ink.**
 
-[**Paint my year ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[Fly now](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=en)　·　[简体中文](README.zh-CN.md)　·　[Profile Action](docs/action.md)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)
+[**Year in review ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[July example](https://xuyuanbao666.github.io/GitInk/?month=7&lang=en)　·　[Sword flight](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=en)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[简体中文](README.zh-CN.md)
 
-<a href="https://xuyuanbao666.github.io/GitInk/?lang=en"><img src="docs/media/passage.webp" alt="A GitHub contribution calendar unfolds into an ink landscape. A sword rider glides past misty peaks and riverside villages." width="840"></a>
-
-[Watch the 24-second film with sound](https://xuyuanbao666.github.io/GitInk/film.html?lang=en)　·　[Open a snowy night](https://xuyuanbao666.github.io/GitInk/?season=winter&hour=22&lang=en)
+<a href="https://xuyuanbao666.github.io/GitInk/?lang=en"><img src="docs/media/recap-en.jpg" alt="An ink landscape above a year of GitHub contributions, active days, longest streak and a monthly timeline" width="900"></a>
 
 </div>
 
-[**View the handscroll without controls**](https://xuyuanbao666.github.io/GitInk/?view=scroll&fly=1&lang=en) · Tap the paper to return to the controls.
+## Your year at a glance
 
-In **v2.1.0**, each active week raises a peak in a side-scrolling 2D *shanshui* (山水) handscroll. Long streaks feed waterfalls. After dark, stars and releases light the sky and riverbanks.
+1. Open [GitInk](https://xuyuanbao666.github.io/GitInk/?lang=en) and select the **@username** at the top to enter a public GitHub login and choose a year. No sign-in or API key required.
+2. Select a **month** to see its landscape and busiest day. Choose **Year** to return. Select the numbers to open the daily calendar.
+3. Open **Share recap** to save a 1440 × 1980 PNG or copy a link to the selected period. Local imports stay on your device.
 
-The default painting layers six original ink studies with mist, moving water, brush lettering and vermilion highlights. Your active weeks determine the placement, depth and scale of the peaks. For a blue-green edition, turn on **More options → Mineral colors** or open [`?style=mineral`](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=en).
+GitInk fetches a full calendar in one lookup and switches months locally. The annual streak can cross months. A monthly streak counts only days within that month. Months past the cutoff are dimmed. Months with zero activity stay available.
 
-## Paint your year
+## Explore the painting
 
-1. Open [GitInk](https://xuyuanbao666.github.io/GitInk/?lang=en), enter a public GitHub username and choose a year. On a phone, tap the magnifier. No sign-in or API key required.
-2. Pick a peak to see that week’s contributions. Tap the signature for the daily calendar. Drag a finger or mouse across the paper to leave a trail of ink.
-3. Choose **Sword flight** to cruise along the river. Steer to take control. The scroll loops from the last active week back to the first.
-4. Return to the painting and open **Share** for a 4K wallpaper, phone poster, animated SVG or 16-second film.
+Open **Painting** to visit the peaks. Each active week raises a mountain. Select a peak for the week's contribution count, drag a trail of ink over the river or choose **Sword flight** to cruise through the scroll. **Recap** returns to the same month.
+
+<a href="https://xuyuanbao666.github.io/GitInk/?fly=1&amp;lang=en"><img src="docs/media/passage.webp" alt="A sword rider glides over a river and through ink mountains in four seasons" width="840"></a>
+
+[View the handscroll](https://xuyuanbao666.github.io/GitInk/?view=scroll&lang=en)　·　[Try mineral colors](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=en)　·　[Watch the 24-second film](https://xuyuanbao666.github.io/GitInk/film.html?lang=en)
+
+The painting's **Share** menu includes a 4K wallpaper, a phone poster, an animated profile SVG and a 16-second film. Six ink studies supply brush textures. Active weeks determine the position, depth and scale of mountains.
 
 | [Spring · blossoms](https://xuyuanbao666.github.io/GitInk/?season=spring&hour=16.8&lang=en) | [Summer · river](https://xuyuanbao666.github.io/GitInk/?season=summer&hour=11&lang=en) |
 | --- | --- |
@@ -51,7 +54,7 @@ Choose **Share → Flight link** to start at the first active week (`fly=1`). Ch
 
 ## Put the scroll on your GitHub profile
 
-Download **Share → Animated profile image**, commit `gitink.svg` beside your profile README and paste this Markdown.
+Choose **Painting → Share → Animated profile image**, commit `gitink.svg` beside your profile README and paste this Markdown.
 
 ```md
 [![My GitInk landscape](./gitink.svg)](https://xuyuanbao666.github.io/GitInk/)
@@ -60,7 +63,7 @@ Download **Share → Animated profile image**, commit `gitink.svg` beside your p
 For automatic updates, use the [complete workflow](docs/action.md). The Action renders the image. Your workflow decides whether to commit it. Switch `style` from `ink` (default) to `mineral` for blue and green washes.
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.1.0
+- uses: xuyuanbao666/GitInk@v2.2.0
   with:
     user: ${{ github.repository_owner }}
     style: ink
@@ -69,7 +72,7 @@ For automatic updates, use the [complete workflow](docs/action.md). The Action r
     output: gitink.svg
 ```
 
-The SVG embeds a raster painting and animates ripples and weather. Choose PNG for viewers that restrict embedded images or motion.
+For a July painting, add `month: '7'` under `with` and omit `season` to use summer automatically. The SVG embeds a raster painting and animates ripples and weather. Choose PNG for viewers that restrict embedded images or motion.
 
 ## Run locally
 
@@ -88,6 +91,7 @@ Render from the command line with a public username, the bundled example or a lo
 npm run paint -- --user octocat --season winter --hour 22 --output gitink.svg
 npm run paint -- --demo --style mineral --width 3840 --height 2160 --output landscape.png
 npm run paint -- --json calendar.json --output my-year.png
+npm run paint -- --demo --month 7 --output july.png
 ```
 
 | Command | Result |
@@ -101,9 +105,9 @@ Both painting and flight use Canvas 2D. Video export needs MediaRecorder. **More
 
 ## How to read the landscape
 
-- Weeks begin on Monday and stay within the selected year. A peak’s reference height scales with the square root of that week’s total. Overlap and decorative ridges affect what you see. Select a peak for exact counts.
+- Weeks begin on Monday and stay within the selected year or month. A peak’s reference height scales with the square root of that week’s total. Overlap and decorative ridges affect what you see. Select a peak for exact counts.
 - Quiet periods deepen the mist. Public repositories add buildings, known stars add starlight and releases light lanterns. Visual counts are capped. Metadata reflects the lookup date, even for earlier years.
-- The example is a dated public snapshot. An empty year has no contribution peaks. A failed lookup never substitutes another account’s data.
+- The example is a dated public snapshot. An empty year or month has no contribution peaks. A failed lookup never substitutes another account’s data.
 - The browser sends the username and year to the independent [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) and requests public repository metadata from GitHub. The CLI reads GitHub’s public calendar directly. Public counts can include anonymized private activity. Local imports stay on your device. [Data coverage, privacy and limits](docs/data.md).
 
 [Contributing](CONTRIBUTING.md) · [MIT](LICENSE) · [Third-party notices and fonts](THIRD_PARTY.md) · Independent of GitHub.

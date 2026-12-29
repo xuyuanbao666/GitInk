@@ -1,7 +1,7 @@
 {
   "name": "gitink",
-  "version": "2.1.0",
-  "description": "Paint your GitHub contributions into a living Chinese landscape.",
+  "version": "2.2.0",
+  "description": "A year or month of GitHub contributions painted in Chinese ink.",
   "license": "MIT",
   "private": true,
   "type": "module",

@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: xuyuanbao666/GitInk@v2.1.0
+      - uses: xuyuanbao666/GitInk@v2.2.0
         with:
           user: ${{ github.repository_owner }}
           output: gitink.svg
@@ -58,8 +58,9 @@ The [schedule](https://docs.github.com/en/actions/reference/workflows-and-action
 | --- | --- | --- |
 | `user` | Repository owner | Public GitHub login. Set this explicitly when the repository belongs to an organization. |
 | `year` | Current UTC year | Four digits. Omit it to roll over in January. |
+| `month` | Whole year | Optional number from 1 to 12. Only dates within that month count. A month after the cutoff is rejected. |
 | `style` | `ink` | `ink` for ink wash or `mineral` for mineral colors. Both work with SVG and PNG. |
-| `season` | `spring` | `spring`, `summer`, `autumn` or `winter`. |
+| `season` | Spring for a year, calendar season for a month | `spring`, `summer`, `autumn` or `winter`. |
 | `hour` | `16.8` | Time of day in the landscape, from 0 to 24. Fractions are decimal hours. |
 | `output` | `gitink.svg` | A path such as `images/profile.svg` or `assets/winter.png` inside the workspace. Update the commit and README paths if you change it. |
 | `token` | Empty | Optional. Set to `${{ github.token }}` to query public project metadata through GitHub GraphQL. The calendar always uses a signed-out request. |
@@ -73,6 +74,7 @@ Run these commands in a clone of GitInk with Node.js 22.12+ and npm. The supplie
 ```sh
 npm ci
 npm run paint -- --demo --output out/preview.svg
+npm run paint -- --demo --month 7 --output out/july.png
 npm run paint -- --user octocat --year 2024 --season autumn --hour 18 --output out/profile.svg --save-json out/calendar.json
 npm run paint -- --json out/calendar.json --style mineral --season winter --hour 21 --width 3840 --height 2160 --output out/winter.png
 npm run paint -- --help
@@ -86,6 +88,8 @@ An optional `GITINK_TOKEN` environment variable enables the same public metadata
 2. 进入 **Actions → GitInk → Run workflow** 手动运行一次。工作流最后一步会在画面变化时提交 `gitink.svg`，该步骤需要仓库内容写权限。
 3. 把本文开头的 Markdown 加入个人主页 README。默认使用水墨风格（`style: ink`），改为 `style: mineral` 可切换到青绿设色。`season` 控制季节，`hour` 使用十进制小时，`16.8` 表示 16 点 48 分。
 4. 示例计划每天北京时间 9 点 23 分运行一次。删除 `schedule` 段即可改为仅手动运行。若只想保存一张图，也可直接下载图片并手动放进仓库。
+
+按月作画时填入 `month: '7'`，或在命令行加上 `--month 7`。可选 1 至 12，超出日历截止月份时会报错。省略 `season` 时按北半球月份选季节。`--save-json` 始终保存完整的全年日历，方便回看其他月份。
 
 需要固定年份时填写 `year`，留空会跟随 UTC 年份切换。修改输出文件名时，同步更新最后一步的 Git 路径和 README 图片路径。若仓库开了分支保护，请按现有审核流程提交文件。
 

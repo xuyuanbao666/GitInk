@@ -1,6 +1,7 @@
 import { t, l, fmt, by, language, daysLabel, countLabel, escapeText as safe } from './i18n.js'
+import { periodLabel, periodTitle, summaryLine, metrics, dayLabel } from './period.js'
 import { icon } from './icons.js'
-import { artwork, codebase, save, shareURL, snippets } from './output.js'
+import { artwork, codebase, save, shareURL, snippets, recapPng } from './output.js'
 const dialog = by('dialog'),
   inside = by('inside')
 export function panels(app) {
@@ -60,12 +61,12 @@ export function panels(app) {
   function editor() {
     pane(
       'editor',
-      t('reenter'),
+      onReview() ? l('GitHub 账号与年份', 'GitHub account and year') : t('reenter'),
       `<form id="editor">
       <input type="text" maxlength="80" value="${safe(by('login').value)}" autocapitalize="none" spellcheck="false" aria-label="GitHub username" placeholder="GitHub" required>
       <select aria-label="${t('year')}">${dateOptions(+by('year').value)}</select>
-      <button class="btn" type="submit">${t('paint')}</button>
-    </form><p>${t('privacy')}</p>${row('import', 'file', t('importTip'))}${row('reset', 'peak')}`,
+      <button class="btn" type="submit">${onReview() ? l('查看', 'View') : t('paint')}</button>
+    </form><p>${t('privacy')}</p>${row('import', 'file', t('importTip'))}${app.profile.source === 'snapshot' ? '' : row('reset', 'peak')}`,
     )
     const form = by('editor')
     form.elements[0].focus()
@@ -76,11 +77,38 @@ export function panels(app) {
       app.query(form.elements[0].value, +form.elements[1].value)
     }
   }
+  const onReview = () => by('app').classList.contains('reviewing')
   function options() {
+    if (onReview()) {
+      pane(
+        'options',
+        t('options'),
+        row('takeoff', 'sword', '', t('fly')) +
+          row('mount', 'peak', '', l('赏画', 'View the handscroll')) +
+          row('import', 'file') +
+          (by('locale').offsetWidth ? '' : row('switchLanguage', 'refresh', '', l('English', '中文'))) +
+          row('guide', 'help') +
+          '<details><summary>' +
+          l('画面设置', 'Display settings') +
+          '</summary>' +
+          toggle('motion', app.settings.reducedMotion) +
+          toggle('economy', app.settings.quality === 'low') +
+          toggle('mineral', app.settings.style === 'mineral') +
+          '</details>' +
+          `<a class="row" target="_blank" rel="noreferrer" href="${codebase}">${icon('github')}<span>GitInk · GitHub</span>${icon('upRight')}</a>`,
+      )
+      by('inside').querySelector('[data-do=takeoff]').disabled = app.busy
+      return
+    }
     pane(
       'options',
       t('options'),
-      row('story', 'calendar', '@' + safe(app.profile.login) + ' · ' + app.profile.year) +
+      row(
+        'story',
+        'calendar',
+        '@' + safe(app.profile.login) + ' · ' + periodLabel(app.world, language() === 'zh'),
+      ) +
+        (by('locale').offsetWidth ? '' : row('switchLanguage', 'refresh', '', l('English', '中文'))) +
         row('reenter', 'search') +
         row('guide', 'help') +
         (import.meta.env.GITINK_PORTABLE || location.protocol === 'file:'
@@ -110,14 +138,14 @@ export function panels(app) {
         `<a class="row" target="_blank" rel="noreferrer" href="${codebase}">${icon('github')}<span>GitInk · GitHub</span>${icon('upRight')}</a>`,
     )
     if (app.busy)
-      for (const item of inside.querySelectorAll('[data-do=story],[data-do=saveData]'))
+      for (const item of inside.querySelectorAll('[data-do=story],[data-do=saveData],[data-do=takeoff]'))
         item.disabled = true
   }
   function guide() {
     pane(
       'guide',
       t('guide'),
-      `<p>${l('填入 GitHub 用户名，选择年份，画一卷自己的山河。选择山峰可看到对应的一周，点左下角的署名能逐日查看。', 'Choose a GitHub username and year. Select a peak for its week, or open the signature for the daily calendar.')}</p>
+      `<p>${l('点用户名切换账号和年份，点月份看月报，点数字查看日历。打开画卷可选峰、换季和御剑。', 'Choose a username and year. Pick a month, or select the totals to see the calendar. Open the painting to explore a peak, change seasons or fly.')}</p>
       <h3>${l('读画', 'Reading the painting')}</h3>
       <p>${l('每个有贡献的自然周化作一座主峰，按时间自左至右排列。周总量的平方根决定基础峰高，透视和遮挡会改变视觉高度。连日活跃会在高峰间引出瀑布。年末或截点前的空白越长，山雾越浓。远山与松林是画面衬景。', 'Each active Monday–Sunday week becomes a peak, in date order. Its base height follows the square root of its contribution count. Perspective alters the apparent height. Streaks feed waterfalls on taller peaks. A long quiet spell at the end of the calendar deepens the mist. Background hills are decorative.')}</p>
       <p>${l('公开仓库为村舍与楼阁，已知的星标和公开发布为夜空添星、点灯。为留出画面空间，房舍、星光和灯火有数量上限。仓库资料以查询时为准，历史年份仅切换贡献日历。', 'Public repositories bring buildings, stars appear in the night sky, and known releases light lanterns. Counts have visual caps. Repository metadata is current at lookup time, even for historical calendars.')}</p>
@@ -152,59 +180,151 @@ export function panels(app) {
   }
   function story() {
     const w = app.world,
-      p = app.profile
-    const weatherInfo =
+      p = app.profile,
+      zh = language() === 'zh'
+    const origin =
       p.source === 'import' ? t('local') : p.source === 'snapshot' ? t('example') : safe(p.source)
-    const peakLabel = (i) =>
-      daysLabel(w.peaks[i].from, w.peaks[i].to) + ' · ' + countLabel(w.peaks[i].value)
-    const highlight = w.busiest ? w.busiest.date + ' · ' + countLabel(w.busiest.count) : t('empty')
-    const start = (new Date(p.days[0]?.date || w.year + '-01-01').getUTCDay() + 6) % 7
-    const daily = p.days
+    const first = (new Date(w.from).getUTCDay() + 6) % 7
+    const peak = w.busiest
+    const highlight = peak
+      ? l('单日最高', 'Peak day') + ' · ' + dayLabel(peak.date, zh) + ' · ' + countLabel(peak.count)
+      : summaryLine(w, zh)
+    const weekdays = l('一二三四五六日'.split(''), 'Mo Tu We Th Fr Sa Su'.split(' '))
+    const daily = w.days
       .map((d) => {
-        let level = d.count ? Math.sqrt(d.count / w.busiest.count) : 0
+        const level = d.count ? Math.sqrt(d.count / peak.count) : 0
         const tip = d.date + ' · ' + countLabel(d.count)
-        return `<span data-day="${tip}" title="${tip}" class="${level === 1 ? 'record' : level ? 'active' : ''}" style="opacity:${level ? 0.23 + 0.77 * level : 1}"></span>`
+        const tone = level === 1 ? 'record' : level ? 'active' : ''
+        if (w.month)
+          return `<button type="button" data-day="${tip}" aria-label="${tip}" aria-pressed="false" class="${tone}">${Number(d.date.slice(-2))}</button>`
+        return `<span data-day="${tip}" title="${tip}" class="${tone}" style="opacity:${level ? 0.23 + 0.77 * level : 1}"></span>`
       })
       .join('')
-    const monthKeys = w.peaks
+    const weekOptions = w.peaks
       .map(
         (p, i) =>
-          '<option value="' +
-          i +
-          '"' +
-          (app.selection === i ? ' selected' : '') +
-          '>' +
-          peakLabel(i) +
-          (i === w.maxIndex ? ' · ' + t('focus') : '') +
-          '</option>',
+          `<option value="${i}" ${app.selection === i ? 'selected' : ''}>${daysLabel(p.from, p.to)} · ${countLabel(p.value)}${i === w.maxIndex ? ' · ' + t('focus') : ''}</option>`,
       )
       .join('')
+    const stats = metrics(w, zh)
+      .map(([n, s]) => '<span><b>' + n + '</b>' + s + '</span>')
+      .join('')
+    const run =
+      w.longest > 1
+        ? l('最长连续', 'Longest streak') + ' · ' + daysLabel(w.streakStart, w.streakEnd)
+        : ''
+    const labels = w.month ? weekdays.map((a) => '<small>' + a + '</small>').join('') : ''
+    const repositories =
+      !w.month && p.repos.length
+        ? `<details><summary>${t('repos')} · ${p.repos.length}${p.stars == null ? '' : '　☆ ' + fmt(p.stars)}</summary><div id="repoList">${p.repos.map((r) => '<a href="https://github.com/' + encodeURIComponent(p.login) + '/' + encodeURIComponent(r.name) + '" target="_blank" rel="noreferrer"><span>' + safe(r.name) + '</span><small>☆ ' + fmt(r.stars) + '</small></a>').join('')}</div></details>`
+        : ''
+    const notes = []
+    if (p.stale) notes.push(t('stale'))
+    if (p.warnings?.includes('REPOS_UNAVAILABLE'))
+      notes.push(l('仓库信息暂不可用，已保留贡献日历。', 'Repository data unavailable. Calendar only.'))
+    if (p.warnings?.includes('REPOS_TRUNCATED'))
+      notes.push(
+        l('只展示最近更新的 100 个仓库。', 'Showing the 100 most recently updated repositories.'),
+      )
+    if (p.warnings?.includes('RELEASES_PARTIAL'))
+      notes.push(l('仅统计部分仓库的公开发布。', 'Release coverage is partial.'))
+    const review = onReview()
     pane(
       'story',
-      '@' + p.login + '  ·  ' + p.year,
-      `<div class="metrics">
-    ${[
-      [fmt(w.total), w.total === 1 ? l('次贡献', 'contribution') : t('contrib')],
-      [w.active, w.active === 1 ? l('活跃日', 'active day') : t('active')],
-      [w.longest, t('streak')],
-    ]
-      .map(([n, s]) => '<span><b>' + n + '</b>' + s + '</span>')
-      .join('')}</div>
-    <div id="cal" role="img" aria-label="${t('story')}">${'<span class="blank"></span>'.repeat(start) + daily}</div>
-    <div id="detailDay">${highlight}</div>
-    ${w.empty ? '' : `<h3>${t('peaks')} · ${w.peaks.length}</h3><select id="weekSelect" aria-label="${t('peaks')}">${monthKeys}</select><div class="buttons">${button('jump', 'peak', t('seePeak')) + button('takeoff', 'sword', t('flightFrom'), true)}</div>`}
-    ${p.repos.length ? `<details><summary>${t('repos')} · ${p.repos.length}${p.stars == null ? '' : '　☆ ' + fmt(p.stars)}</summary><div id="repoList">${p.repos.map((r) => '<a href="https://github.com/' + encodeURIComponent(p.login) + '/' + encodeURIComponent(r.name) + '" target="_blank" rel="noreferrer"><span>' + safe(r.name) + '</span><small>☆ ' + fmt(r.stars) + '</small></a>').join('')}</div></details>` : ''}
-    <p>${t('source')} · ${weatherInfo} ${p.cached ? '(' + t('cache') + ')' : ''} · ${t('upto')} ${safe(p.through)}<br>
-    ${p.stale ? '<strong>' + t('stale') + '</strong><br>' : ''}
-    ${p.warnings?.includes('REPOS_UNAVAILABLE') ? l('仓库信息暂不可用，已保留贡献日历。', 'Repository data unavailable. Calendar only.') : p.warnings?.includes('REPOS_TRUNCATED') ? l('只展示最近更新的 100 个仓库。', 'Showing the 100 most recently updated repositories.') : ''}
-    ${p.warnings?.includes('RELEASES_PARTIAL') ? l('仅统计部分仓库的公开发布。', 'Release coverage is partial.') : ''}</p>
-    <div class="buttons">${p.source === 'import' ? '' : button('updated', 'refresh')}${button('saveData', 'download', t('saveData'), true)}</div>`,
+      review ? periodLabel(w, zh) + ' · ' + t('story') : '@' + p.login + '  ·  ' + periodLabel(w, zh),
+      `
+      <div class="metrics">${stats}</div>
+      <div id="cal" class="${w.month ? 'monthCalendar' : ''}" role="${w.month ? 'group' : 'img'}" aria-label="${t('story')}">${labels}${'<span class="blank"></span>'.repeat(first) + daily}</div>
+      <div id="detailDay" aria-live="polite">${highlight}</div>
+      ${run ? '<div class="run">' + run + '</div>' : ''}
+      ${!w.month && w.firstActive && w.active > 1 ? '<div class="run">' + l('首次贡献', 'First contribution') + ' · ' + dayLabel(w.firstActive, zh) + '</div>' : ''}
+      ${
+        w.empty || review
+          ? ''
+          : `<h3>${t('peaks')} · ${w.peaks.length}</h3>
+        <select id="weekSelect" aria-label="${t('peaks')}">${weekOptions}</select>
+        <div class="buttons">${button('jump', 'peak', t('seePeak')) + button('takeoff', 'sword', t('flightFrom'), true)}</div>`
+      }
+      ${repositories}
+      <p>${review ? '@' + safe(p.login) + ' · ' : ''}${origin} ${p.cached ? '(' + t('cache') + ')' : ''} · ${t('upto')} ${safe(w.through)}${notes.length ? '<br>' + notes.join(' ') : ''}</p>
+      <div class="buttons">${p.source === 'import' ? '' : button('updated', 'refresh')}${button('saveData', 'download', t('saveData'), true)}</div>
+    `,
     )
+    let pinned = ''
     const showDay = (e) => {
-      by('detailDay').textContent = e.target.dataset.day || highlight
+      if (e.type === 'click' && e.target.dataset.day) {
+        pinned = pinned === e.target.dataset.day ? '' : e.target.dataset.day
+        by('cal')
+          .querySelectorAll('button')
+          .forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.day === pinned)))
+      }
+      by('detailDay').textContent =
+        (e.type === 'click' ? pinned : e.target.dataset.day) || pinned || highlight
     }
-    by('cal').onpointerover = by('cal').onclick = showDay
-    by('cal').onpointerleave = () => (by('detailDay').textContent = highlight)
+    by('cal').onpointerover = by('cal').onfocusin = by('cal').onclick = showDay
+    by('cal').onpointerleave = () => (by('detailDay').textContent = pinned || highlight)
+  }
+  async function exportReport() {
+    if (app.busy) return
+    const w = app.world,
+      profile = app.profile,
+      zh = language() === 'zh'
+    const options = { ...app.settings, sample: profile.source === 'snapshot' }
+    pane(
+      'recapShare',
+      periodTitle(w, zh),
+      '<div id="recapReady" role="status">' +
+        t('prepare') +
+        '</div><div class="buttons" id="summaryButtons"><button class="btn" id="saveReview" disabled>' +
+        icon('download') +
+        l('保存图片', 'Save image') +
+        '</button>' +
+        (profile.source === 'import'
+          ? ''
+          : '<button class="btn secondary" id="linkReview">' +
+            icon('link') +
+            l('复制链接', 'Copy link') +
+            '</button>') +
+        '</div><div id="copyState" role="status"></div>',
+    )
+    const control = new AbortController()
+    task = control
+    if (by('linkReview'))
+      by('linkReview').onclick = async () => {
+        const link = shareURL(w, options)
+        try {
+          await navigator.clipboard.writeText(link)
+          if (!control.signal.aborted && by('copyState')) by('copyState').textContent = t('copied')
+        } catch {
+          if (control.signal.aborted || !by('summaryButtons')) return
+          let input = by('reviewUrl')
+          if (!input) {
+            input = document.createElement('input')
+            input.readOnly = true
+            input.id = 'reviewUrl'
+            input.setAttribute('aria-label', l('总结链接', 'Recap link'))
+            by('summaryButtons').after(input)
+          }
+          input.value = link
+          input.focus()
+          input.select()
+        }
+      }
+    try {
+      const { blob, name } = await recapPng(w, options, zh, control.signal)
+      if (control.signal.aborted) return
+      objectURL = URL.createObjectURL(blob)
+      const img = document.createElement('img')
+      img.src = objectURL
+      img.id = 'saved-preview'
+      img.alt = periodTitle(w, zh) + ' · ' + countLabel(w.total)
+      by('recapReady').replaceChildren(img)
+      const download = by('saveReview')
+      download.disabled = false
+      download.onclick = () => save(blob, name)
+    } catch {
+      if (!control.signal.aborted && by('recapReady')) by('recapReady').textContent = t('fail')
+    }
   }
   function exportsPanel() {
     const local = app.profile.source === 'import'
@@ -214,7 +334,7 @@ export function panels(app) {
       `<canvas id="preview" width="820" height="365"></canvas>
     ${local ? '<p>' + t('onlyLocal') + '</p>' : '<div class="buttons">' + button('copyLink', 'link') + button('linkFly', 'sword', l('御剑链接', 'Flight link'), true) + button('readme', 'github', l('个人主页', 'Profile README'), true) + '</div>'}
     <section id="choices">
-      ${row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG' + (local ? '' : l(' · 含御剑链接二维码', ' · with flight QR'))) + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', t('clip')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
+      ${row('wall', 'screen', '3840 × 2160 · PNG') + row('poster', 'mobile', '1440 × 2560 · PNG' + (local ? '' : l(' · 含御剑链接二维码', ' · with flight QR'))) + row('card', 'code', '1600 × 640 · SVG') + row('film', 'film', app.world.month ? l('约 16 秒', '16 seconds') : t('clip'), app.world.month ? l('月度短片', 'Month in motion') : t('film')) + (local ? row('readme', 'github', t('readmeSub')) : '')}
     </section>
     <div id="rendering" role="status" hidden><progress id="progress" max="1"></progress><span id="progressLabel"></span></div>`,
     )
@@ -247,7 +367,7 @@ export function panels(app) {
     const local = app.profile.source === 'import',
       link = which === 'link' || which === 'linkFly'
     const text = link
-      ? shareURL(app.world, app.settings, which === 'linkFly')
+      ? shareURL(app.world, { ...app.settings, painting: true }, which === 'linkFly')
       : snippets(app.world, app.settings, local)[which]
     pane(
       'snippet',
@@ -255,8 +375,8 @@ export function panels(app) {
       `<p>${
         link
           ? l(
-              '链接包含用户名、年份、季节和时辰。对方打开时会重新读取公开数据，画面可能随贡献变化。',
-              'The link includes the user, year, season and time. Its data can change on the next visit.',
+              '链接包含用户名、统计时段和画面设置。对方打开时会重新读取公开数据，画面可能随贡献变化。',
+              'The link includes the user, date range and artwork settings. Its data can change on the next visit.',
             )
           : which === 'md'
             ? l(
@@ -388,11 +508,15 @@ export function panels(app) {
     hide()
     if (act === 'mount') app.clear(true, true)
     if (act === 'hide') app.clear(true)
+    if (act === 'switchLanguage') by('locale').click()
     if (act === 'import') by('file').click()
     if (act === 'reset') app.reset()
     if (act === 'updated') app.query(app.profile.login, app.profile.year, true)
-    if (act === 'jump') app.select(at, true)
-    if (act === 'takeoff') app.viewer.launch(app.world, at)
+    if (act === 'jump') {
+      app.showReview(false)
+      app.select(at, true)
+    }
+    if (act === 'takeoff') app.viewer.launch(app.world, Number.isInteger(at) ? at : 0)
   })
-  return { hide, editor, options, guide, controls, story, exportsPanel, dateOptions }
+  return { hide, editor, options, guide, controls, story, exportsPanel, exportReport, dateOptions }
 }

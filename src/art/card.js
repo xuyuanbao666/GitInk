@@ -1,3 +1,4 @@
+import { periodKey } from '../period.js'
 import { daylight, random } from '../world.js'
 
 function mineralMotion(w, h, season, r) {
@@ -86,8 +87,8 @@ export function cardSvg({ world, settings, width, height, png }) {
   // Some image hosts ignore media queries inside an embedded SVG. Respect
   // the creator's reduced-motion setting even in those viewers.
   const still = settings.style !== 'mineral' && settings.reducedMotion === true
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="GitInk · ${id} · ${Number(world.year)} · ${Number(world.total)} contributions">
-  <title>GitInk — ${id} / ${Number(world.total)} contributions</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="GitInk · ${id} · ${periodKey(world)} · ${Number(world.total)} contributions">
+  <title>GitInk — ${id} / ${periodKey(world)} / ${Number(world.total)} contributions</title>
   <style>
   ${css}
   </style>

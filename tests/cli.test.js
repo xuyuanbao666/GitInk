@@ -62,6 +62,23 @@ test('CLI is independent of cwd and reproduces an SVG frame as PNG from saved JS
   assert.ok(!mineral.equals(png), 'mineral should differ from the default ink painting')
 })
 
+test('a monthly Action can render a single month and keep a year of data for later use', (t) => {
+  const { run, file } = fixture(t)
+  const july = ['--demo', '--width=480', '--month=07']
+  const { stdout } = run(july, { action: true })
+  assert.match(stdout, /2026-07.*188 contributions/)
+  const svg = readFileSync(file('gitink.svg'), 'utf8')
+  assert.match(svg, /2026-07.*188 contributions/)
+  run([...july, '--season=summer', '--save-json=all.json', '--output=summer.svg'])
+  assert.equal(readFileSync(file('summer.svg'), 'utf8'), svg)
+  assert.equal(JSON.parse(readFileSync(file('all.json'), 'utf8')).total, 451)
+  writeFileSync(
+    file('partial.json'),
+    JSON.stringify({ through: '2024-04-25', days: [{ date: '2024-01-01', count: 1 }] }),
+  )
+  assert.match(run(['--json=partial.json', '--month=5'], { error: true }).stderr, /calendar cutoff/)
+})
+
 test('a zero-contribution year renders without fake activity', (t) => {
   const { run, file } = fixture(t)
   writeFileSync(
@@ -82,6 +99,8 @@ test('bad input never clobbers an existing output', (t) => {
   const invalid = [
     ['--demo', '--user', 'example'],
     ['--hour', '25'],
+    ['--month', '0'],
+    ['--month=13'],
     ['--width', '4097'],
     ['--season', 'invalid'],
     ['--style', 'invalid'],

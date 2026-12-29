@@ -10,7 +10,7 @@ The landscape encodes daily counts from a [public GitHub profile](https://docs.g
 - **CLI and GitHub Actions.** The calendar comes from [GitHub's public calendar HTML](https://github.com/users/xuyuanbao666/contributions?from=2026-01-01&to=2026-12-31), fetched anonymously. Counts are read from the associated day labels. GitInk rejects a missing count instead of guessing from the square's color.
 - **Offline.** The included [demo snapshot](../src/data/snapshot.js) records its own date. Imported JSON and HTML are parsed locally. The import path makes no network request and never executes embedded markup.
 
-A year begins on January 1. An in-progress year stops at the recorded cutoff. Weeks start on Monday, clipped to the boundaries of that year. Only weeks with activity become contribution peaks. An empty year can still have scenery. Missing calendars, unreadable dates and invalid responses raise errors.
+A year begins on January 1. An in-progress year stops at the recorded cutoff. Select a month to narrow the calendar using UTC dates. Weeks start on Monday. The first and last week and all streaks are clipped to the selected period, including leap days. Annual and monthly total counts use the same daily records. Only weeks with activity become contribution peaks. An empty year can still have scenery. Missing calendars, unreadable dates and invalid responses raise errors.
 
 ## Repositories, stars and lanterns
 
@@ -54,6 +54,8 @@ You can also import a GitInk profile, the flat JSON from GitHub Contributions AP
 This is a format example. The numbers above are illustrative. Use unique ISO dates and whole, nonnegative counts. Keep the input below 4 MiB. A login in the file takes precedence over a fallback login. Remove any fields you would not want to share before publishing a file.
 
 ## 数据来源与离线导入
+
+年报与月报使用同一份按 UTC 日期排列的日历。月报只统计该月到截止日为止的贡献，跨月的活跃周与连续记录在月初、月末截断，闰日照常计入。切换月份不会重新查询。保存数据时始终保留全年记录，导出的总结图只显示当前选择的时段。
 
 - **贡献日历**读取 GitHub 个人主页公开展示的每日贡献次数。贡献包括提交以外的活动。若用户自愿公开匿名的私有活动统计，日历也可能包含这些次数。程序不查询私有仓库详情。
 - **网页查询**将用户名和年份发送到第三方 [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api)，并向 GitHub REST 获取公开仓库信息。跨域请求不携带登录 Cookie 或访问令牌。第三方服务可能缓存一小时。

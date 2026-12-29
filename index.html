@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#edddc4" />
     <meta
       name="description"
-      content="Turn a year of GitHub contributions into a living Chinese ink scroll. Explore the peaks by sword, travel through four seasons and keep a miniature scroll on your profile."
+      content="See your GitHub year or month in a Chinese ink painting. Review daily contributions, explore the peaks and save your landscape."
     />
     <meta property="og:title" content="GitInk · 码上山河" />
     <meta
       property="og:description"
-      content="Fly through a 2D ink painting of your GitHub year. 码上山河 · 水墨长卷。"
+      content="Your GitHub year, month by month, painted in Chinese ink. 码上山河 · 以水墨回望你的 GitHub 年度与月度。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://xuyuanbao666.github.io/GitInk/social.jpg" />
@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="./src/ui.css" />
   </head>
   <body>
-    <main id="app">
+    <main id="app" class="reviewing">
       <canvas id="painting" aria-label="GitInk"></canvas>
       <div id="sky" hidden></div>
       <div id="shade"></div>
@@ -58,7 +58,13 @@
             <span data-t="paint"></span><i data-icon="arrow"></i>
           </button>
         </form>
+        <button id="pickAccount" class="reviewOnly">
+          <span id="profileName"></span><i data-icon="down"></i>
+        </button>
         <nav class="top-actions">
+          <button id="readReview" type="button"></button>
+          <button id="openPainting" type="button" class="reviewOnly"></button>
+          <button id="reportShare" type="button" class="compact reviewOnly" data-icon="share"></button>
           <button class="compact small-only" id="searchOpen" data-icon="search" data-tip="draw"></button>
           <button
             class="compact"
@@ -114,6 +120,24 @@
       <div id="steer" hidden><span id="knob"></span></div>
       <button id="boost" class="ink-ui" hidden data-icon="boost" data-tip="boost"></button>
       <div id="track" role="status" aria-live="polite" hidden></div>
+      <section id="recap" class="reviewOnly ink-ui">
+        <div class="reportBody" aria-live="polite" aria-atomic="true">
+          <div class="intro" aria-live="polite" aria-atomic="true">
+            <div class="titleLine">
+              <h2 id="journalTitle"></h2>
+              <small id="cutoff"></small>
+            </div>
+            <p id="reviewLine"></p>
+          </div>
+          <button id="openCalendar" type="button">
+            <span id="metric0"><b></b><small></small></span>
+            <span id="metric1"><b></b><small></small></span>
+            <span id="metric2"><b></b><small></small></span>
+            <i data-icon="right"></i>
+          </button>
+        </div>
+        <nav id="periods" aria-label="按月查看"></nav>
+      </section>
       <footer id="dock" class="ink-ui">
         <button id="summary" data-tip="inspect">
           <span class="signature"><span id="owner"></span><i data-icon="upRight"></i></span>

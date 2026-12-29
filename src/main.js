@@ -1,5 +1,8 @@
 import './panels.css'
 import './paper.css'
+import './review.css'
+import { monthNumber, periodTitle, seasonForMonth, periodLabel } from './period.js'
+import { mountReview } from './review.js'
 import { demoProfile, loadProfile, parseProfile } from './data/index.js'
 import { createWorld, calendarSeal, chapter, clamp, seasonOf } from './world.js'
 import { icon, icons } from './icons.js'
@@ -14,6 +17,17 @@ const root = by('app'),
   canvas = by('painting'),
   flag = document.querySelector('.flag')
 const query = new URL(location.href).searchParams
+const wantsPainting =
+  query.get('view') === 'scroll' || query.get('view') === 'painting' || query.has('fly')
+root.classList.toggle('reviewing', !wantsPainting)
+let initialMonth = 0,
+  periodNotice = ''
+try {
+  initialMonth = monthNumber(query.get('month'))
+} catch {
+  periodNotice = 'INVALID_MONTH'
+}
+let yearSeason = 0
 const systemReduced = matchMedia('(prefers-reduced-motion: reduce)')
 const pref = (k, v) => {
   try {
@@ -64,6 +78,7 @@ const state = {
   },
   profile: demoProfile,
   world: createWorld(demoProfile),
+  showReview: setReview,
   settings: opts,
   selection: 0,
   query: lookup,
@@ -86,6 +101,14 @@ const viewer = (state.viewer = new Viewer(
   clear,
 ))
 const menu = panels(state)
+const syncReview = mountReview({
+  onMonth: selectMonth,
+  openCalendar: menu.story,
+  edit: menu.editor,
+  save: menu.exportReport,
+  openPainting: () => setReview(false),
+  view: () => setReview(true),
+})
 const studio = new Studio(canvas, ready, (e) => {
   console.error(e)
   root.classList.add('ready')
@@ -123,6 +146,7 @@ function ready(st) {
     !by('toast').textContent
   )
     clear(true, true)
+  if (initial && !request) settingsIntoURL()
   initial = false
   if (arrival && dialog.open) {
     dialog.addEventListener(
@@ -146,38 +170,83 @@ function redraw(flags) {
   if (!viewer.active) studio.request(state.world, opts, flags)
   else if (viewer.paused) viewer.step(0)
 }
+function setReview(review) {
+  if (viewer.active || viewer.loading) return
+  root.classList.toggle('reviewing', review)
+  flag.hidden = true
+  closeClock()
+  if (review) {
+    cycle = false
+    localTime = false
+  }
+  window.scrollTo(0, 0)
+  sync()
+  redraw({ instant: true })
+}
+function selectMonth(month) {
+  if (
+    request ||
+    viewer.active ||
+    viewer.loading ||
+    month === state.world.month ||
+    month > state.world.lastMonth
+  )
+    return
+  if (!state.world.month) yearSeason = opts.season
+  cycle = false
+  localTime = false
+  opts.season = month ? seasonForMonth(month) : yearSeason
+  choose(state.profile, '', month)
+}
 function clear(yes, gallery = false) {
   root.classList.toggle('gallery', yes && gallery)
   root.classList.toggle('clear', yes)
   settingsIntoURL()
   if (yes) by('toast').hidden = true
   by('restore').hidden = !yes
+  if (root.classList.contains('reviewing') && !viewer.active) redraw({ instant: true })
   if (yes) {
     closeClock()
     flag.hidden = true
   }
 }
-function choose(profile, message = '') {
+function choose(profile, message = '', month = state.world.month) {
   if (
     dialog.open &&
-    (['story', 'snippet', 'export', 'complete'].includes(dialog.dataset.view) ||
+    (['story', 'snippet', 'export', 'complete', 'recapShare'].includes(dialog.dataset.view) ||
       profile.source === 'import')
   )
     menu.hide()
+  const switchingMonth = profile === state.profile && month !== state.world.month
   lockData(true)
   state.profile = profile
-  state.world = createWorld(profile)
+  if (month > +profile.through.slice(5, 7)) {
+    month = 0
+    opts.season = yearSeason
+    message = t('FUTURE_MONTH')
+  }
+  state.world = createWorld(profile, month)
   state.selection = Math.max(state.world.maxIndex, 0)
   flag.hidden = true
-  queuedNotice = message || (state.world.empty ? t('empty') : '')
+  queuedNotice =
+    message || (!root.classList.contains('reviewing') && state.world.empty ? t('empty') : '')
   by('peakTag').hidden = true
   sync(true)
-  if (!initial) status(t('drawing'))
-  redraw()
+  if (!initial && !switchingMonth) status(t('drawing'))
+  redraw({ instant: switchingMonth })
 }
 function lockData(busy) {
-  for (const name of ['summary', 'share', 'fly']) by(name).disabled = busy
-  for (const button of document.querySelectorAll('[data-do=story],[data-do=saveData]'))
+  for (const name of [
+    'summary',
+    'share',
+    'fly',
+    'reportShare',
+    'openCalendar',
+    'openPainting',
+    'readReview',
+  ])
+    by(name).disabled = busy
+  for (const button of document.querySelectorAll('[data-do=story],[data-do=saveData],[data-do=takeoff]'))
     button.disabled = busy
 }
 function cancelRequest() {
@@ -191,19 +260,22 @@ function cancelRequest() {
 }
 function reset() {
   cancelRequest()
-  choose(demoProfile)
+  opts.season = yearSeason
+  choose(demoProfile, '', 0)
 }
-async function lookup(login, year, force = false) {
+async function lookup(login, year, force = false, month = state.world.month) {
   const id = ++activeRequest
   request?.abort()
   const ctrl = (request = new AbortController())
+  if (initial) document.title = 'GitInk · ' + t('load')
   status(t('load'))
   by('search').setAttribute('aria-busy', 'true')
   lockData(true)
   try {
     const p = await loadProfile(login, year, { signal: ctrl.signal, refresh: force })
     if (id !== activeRequest) return
-    choose(p, p.stale ? t('stale') : '')
+    choose(p, p.stale ? t('stale') : periodNotice ? t(periodNotice) : '', month)
+    periodNotice = ''
   } catch (e) {
     if (id !== activeRequest || e.name === 'AbortError') return
     status()
@@ -211,6 +283,8 @@ async function lookup(login, year, force = false) {
     const err = t(e.code || 'NETWORK')
     toast(err, 5500)
     if (initial && !studio.image) {
+      if (qSeason < 0) opts.season = 0
+      periodNotice = ''
       redraw()
       queuedNotice = err
     }
@@ -226,16 +300,20 @@ async function lookup(login, year, force = false) {
 function settingsIntoURL() {
   const url = new URL(location.href)
   url.search = ''
+  if (initial && query.has('user') && state.profile.source === 'snapshot' && !studio.image) return
   if (state.profile.source !== 'import' && state.profile.source !== 'snapshot') {
     url.searchParams.set('user', state.profile.login)
     url.searchParams.set('year', state.profile.year)
   }
+  if (state.world.month) url.searchParams.set('month', String(state.world.month))
+  if (!root.classList.contains('reviewing')) url.searchParams.set('view', 'painting')
   if (root.classList.contains('gallery')) {
     url.searchParams.set('view', 'scroll')
     if (viewer.active) url.searchParams.set('fly', String(viewer.focus + 1))
   }
   if (opts.style === 'mineral') url.searchParams.set('style', 'mineral')
-  if (opts.season) url.searchParams.set('season', seasons[opts.season])
+  if (opts.season !== (state.world.month ? seasonForMonth(state.world.month) : 0))
+    url.searchParams.set('season', seasons[opts.season])
   if (Math.abs(opts.hour - 16.8) > 0.045) url.searchParams.set('hour', opts.hour.toFixed(1))
   if (query.has('lang') || pref('locale')) url.searchParams.set('lang', language())
   try {
@@ -247,10 +325,12 @@ function settingsIntoURL() {
 function sync(updateSearch = false) {
   const w = state.world
   root.dataset.style = opts.style
+  syncReview(w, state.profile)
   by('owner').textContent = '@' + w.login
-  by('summary').title = '@' + w.login + ' · ' + w.year + ' · ' + t('inspect')
+  by('summary').title =
+    '@' + w.login + ' · ' + periodLabel(w, language() === 'zh') + ' · ' + t('inspect')
   by('numbers').replaceChildren()
-  by('numbers').append(w.year + '  ·  ' + countLabel(w.total))
+  by('numbers').append(periodLabel(w, language() === 'zh') + '  ·  ' + countLabel(w.total))
   const em = document.createElement('em')
   em.textContent =
     '·  ' +
@@ -270,7 +350,13 @@ function sync(updateSearch = false) {
     b.setAttribute('aria-label', t(seasons[Number(b.dataset.season)]))
   }
   by('sound').setAttribute('aria-pressed', String(!!nature.active))
-  document.title = 'GitInk · ' + l('码上山河', 'A year in ink') + ' — @' + w.login
+  document.title =
+    'GitInk · ' +
+    (root.classList.contains('reviewing')
+      ? periodTitle(w, language() === 'zh')
+      : l('码上山河', w.month ? 'A month in ink' : 'A year in ink')) +
+    ' — @' +
+    w.login
   syncTime()
   updatePin()
   settingsIntoURL()
@@ -381,7 +467,17 @@ function bind() {
   by('login').onfocus = (e) => e.target.select()
   by('searchOpen').onclick = menu.editor
   by('more').onclick = menu.options
-  by('home').onclick = reset
+  by('home').onclick = () => {
+    if (request) {
+      cancelRequest()
+      if (!studio.image) {
+        sync(true)
+        redraw()
+      }
+    }
+    if (!root.classList.contains('reviewing')) setReview(true)
+    selectMonth(0)
+  }
   by('summary').onclick = menu.story
   by('share').onclick = menu.exportsPanel
   by('sound').onclick = audio
@@ -490,7 +586,7 @@ function bind() {
       studio.ink.start(x, y)
       if (y > studio.geometry.lake / studio.geometry.H) studio.ripple(x, y)
     }
-    if (root.classList.contains('clear')) return
+    if (root.classList.contains('clear') || root.classList.contains('reviewing')) return
     const { peaks } = studio.geometry
     let nearest = 0,
       dist = Infinity
@@ -521,6 +617,7 @@ function bind() {
     if (
       e.pointerType !== 'mouse' ||
       !studio.geometry ||
+      root.classList.contains('reviewing') ||
       !flag.hidden ||
       performance.now() - lastPointer < 120 ||
       root.classList.contains('clear')
@@ -564,7 +661,10 @@ function bind() {
     }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
-      select(state.selection + (e.key === 'ArrowRight' ? 1 : -1))
+      const shift = e.key === 'ArrowRight' ? 1 : -1
+      if (root.classList.contains('reviewing'))
+        selectMonth(clamp(state.world.month + shift, 0, state.world.lastMonth))
+      else select(state.selection + shift)
     }
     if (e.key === '/') {
       e.preventDefault()
@@ -639,6 +739,17 @@ setLanguage(prefer)
 bind()
 const loadUser = query.get('user'),
   loadYear = query.has('year') ? query.get('year') : new Date().getUTCFullYear()
+if (initialMonth && qSeason < 0) opts.season = seasonForMonth(initialMonth)
+if (!loadUser) {
+  if (initialMonth <= state.world.lastMonth) {
+    state.world = createWorld(demoProfile, initialMonth)
+    state.selection = Math.max(0, state.world.maxIndex)
+  } else {
+    opts.season = 0
+    periodNotice = 'FUTURE_MONTH'
+  }
+  if (periodNotice) queuedNotice = t(periodNotice)
+}
 sync(true)
 if (loadUser) {
   status(t('load'))
@@ -649,11 +760,6 @@ if (loadUser) {
     by('year').value = String(loadYear)
     by('yr').textContent = String(loadYear)
   }
-  if (
-    loadUser.toLowerCase() === demoProfile.login.toLowerCase() &&
-    String(loadYear) === String(demoProfile.year)
-  )
-    redraw()
-  lookup(loadUser, loadYear)
+  lookup(loadUser, loadYear, false, initialMonth)
 } else redraw()
 requestAnimationFrame(loop)

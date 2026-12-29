@@ -1,4 +1,5 @@
 import { by, t, l, daysLabel, fmt, countLabel } from './i18n.js'
+import { periodKey } from './period.js'
 import { icon } from './icons.js'
 import { clamp } from './world.js'
 import { save, imageBlob } from './output.js'
@@ -123,7 +124,7 @@ export class Viewer {
       'toast',
     ])
       by(id).hidden = true
-    by('fly').focus({ preventScroll: true })
+    by(by('app').classList.contains('reviewing') ? 'more' : 'fly').focus({ preventScroll: true })
     this.ended(this.focus ?? 0)
   }
   resize() {
@@ -226,7 +227,7 @@ export class Viewer {
       }
       if (shot !== canvas) still = shot
       const png = await imageBlob(shot)
-      save(png, 'GitInk-' + this.world.login + '-flight-' + this.world.year + '.png')
+      save(png, 'GitInk-' + this.world.login + '-flight-' + periodKey(this.world) + '.png')
       this.toast(t('captured'))
     } catch {
       this.toast(t('fail'))

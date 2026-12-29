@@ -2,30 +2,31 @@
 
 # 码上山河 · GitInk
 
-**把一年的 GitHub 贡献画成一卷山水，御剑飞过自己写下的每一周。**
+**把一年的 GitHub 贡献，画成一幅水墨山河。**
 
-[**直接御剑 ↗**](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=zh)　·　[打开画卷](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[English](README.md)　·　[放到 GitHub 主页](docs/action.md#将山河放上个人主页)　·　[下载单文件离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)
+[**年度总结 ↗**](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[七月示例](https://xuyuanbao666.github.io/GitInk/?month=7&lang=zh)　·　[御剑入画](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=zh)　·　[下载离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[English](README.md)
 
-<a href="https://xuyuanbao666.github.io/GitInk/?fly=1&amp;lang=zh"><img src="docs/media/passage.webp" alt="御剑飞过春江、夏日云海、秋山与冬夜灯火，点击直接起飞" width="840"></a>
-
-[观看 24 秒有声短片](https://xuyuanbao666.github.io/GitInk/film.html?lang=zh)　·　[直接进入冬夜](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=zh)
+<a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/recap-zh.jpg" alt="水墨山河下方列出年度贡献次数、活跃天数、最长连续天数和十二个月份入口" width="900"></a>
 
 </div>
 
-[**赏画 · 隐去操作栏，保留行书与印章**](https://xuyuanbao666.github.io/GitInk/?view=scroll&fly=1&lang=zh)　轻点画面恢复操作。
+## 回望一年，也看一月
 
-**2.1.0 · 云山入墨**　淡墨铺远山，浓墨勾松石，剑穗和印章上点几笔朱砂。每个活跃周一座主峰，连日的创作化作溪瀑。入夜后，仓库的星标照亮天空，发布记录点起山间的灯。
+1. 打开[年度总结](https://xuyuanbao666.github.io/GitInk/?lang=zh)，点顶部的 **@用户名**，输入 GitHub 账号，选择年份。无需登录。
+2. 点 **月份** 查看当月的山水和记录。点 **全年** 回到年度总结。点击三项数字可打开日历，按日查看贡献。
+3. 点右上方的分享图标，保存 **1440 × 1980** 总结图或复制当前时段的链接。从文件导入的数据只在本机处理。
 
-**点上方动图，一键起飞。** 手机和电脑都能直接看飞剑沿江巡航，无需登录或填写用户名。也可以从示例画卷的[第二峰云桥](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=zh)出发。
+每次读取一整年的公开日历，切换月份无需再请求数据。年报统计跨月的连续记录，月报只统计该月内的日期。还没到的月份显示为灰色，零贡献的月份仍可打开。
 
-## 第一次游玩
+## 走进画卷
 
-1. 打开[码上山河](https://xuyuanbao666.github.io/GitInk/?lang=zh)，填入 GitHub 用户名并选择年份。手机点顶部放大镜。
-2. 点山峰查看那一周的日期和贡献数，点左下角署名看日历和最高峰。在空白处轻轻一划，墨迹会沿纸面洇开。
-3. 点 **御剑飞行**，飞剑会沿江巡航。电脑用左右键调头、上下键升降，按住 `Shift` 加速。手机拖动画面或左侧摇杆，按住右侧双箭头加速。
-4. 回到画卷，点 **分享** 保存 4K 壁纸、手机海报、主页动图或年度短片。公开数据生成的海报支持扫码御剑，本地导入的日历不加二维码。链接会重新查询公开数据，想留住今天的记录，可在菜单里保存数据快照。
+点 **画卷**，每个活跃周都是一座山峰。点山可查当周贡献，在江上划过指尖，墨随水动。点 **御剑飞行**，让飞剑沿江巡航，或自行操控。点 **总结** 回到原来的月份。
 
-默认用水墨作画。在 **更多选项** 菜单开启 **青绿设色**，或打开[青绿画卷](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=zh)（`?style=mineral`），给山峦染上石青石绿。
+<a href="https://xuyuanbao666.github.io/GitInk/?fly=1&amp;lang=zh"><img src="docs/media/passage.webp" alt="御剑穿行于四季水墨山水中，点击起飞" width="840"></a>
+
+[赏画](https://xuyuanbao666.github.io/GitInk/?view=scroll&lang=zh)　·　[夏日云桥](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=zh)　·　[青绿设色](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=zh)　·　[观看 24 秒有声短片](https://xuyuanbao666.github.io/GitInk/film.html?lang=zh)
+
+画卷的分享面板还可保存 4K 壁纸、手机海报、主页动图或时段短片。公开日历生成的海报支持扫码御剑。在线链接会重新查询当前公开数据，想保留某一刻的记录，请保存总结图或全年数据文件。
 
 | [春 · 江上飞花](https://xuyuanbao666.github.io/GitInk/?season=spring&amp;hour=16.8&amp;lang=zh) | [夏 · 碧水青峰](https://xuyuanbao666.github.io/GitInk/?season=summer&amp;hour=11&amp;lang=zh) |
 | --- | --- |
@@ -35,11 +36,11 @@
 
 ## 邀请朋友入画
 
-在分享面板选择「御剑链接」，把自己的航线发给朋友，也可以邀他们[沿着冬夜河道御剑](https://xuyuanbao666.github.io/GitInk/?fly=1&season=winter&hour=22&lang=zh)。链接里的 `fly` 取值为 1 到 54，按活跃周的顺序选峰。`fly=1` 从第一峰出发，`fly=2` 从第二峰出发，超过已有峰数时从最后一峰起飞。
+在画卷的分享面板选择「御剑链接」，把自己的航线发给朋友，也可以邀他们[沿着冬夜河道御剑](https://xuyuanbao666.github.io/GitInk/?fly=1&season=winter&hour=22&lang=zh)。链接里的 `fly` 取值为 1 到 54，按活跃周的顺序选峰。`fly=1` 从第一峰出发，`fly=2` 从第二峰出发，超过已有峰数时从最后一峰起飞。
 
 ## 把山河挂到个人主页
 
-从分享面板下载 `gitink.svg`，将其放入个人主页仓库，和 `README.md` 放在同一目录。然后在 README 中加入以下一行。
+打开 **画卷 → 分享**，下载 `gitink.svg`，将其放入个人主页仓库，和 `README.md` 放在同一目录。然后在 README 中加入以下一行。
 
 ```md
 [![我的代码山河](./gitink.svg)](https://xuyuanbao666.github.io/GitInk/)
@@ -48,7 +49,7 @@
 希望画卷每天更新，可以复制[完整工作流](docs/action.md#将山河放上个人主页)。渲染步骤如下。
 
 ```yaml
-- uses: xuyuanbao666/GitInk@v2.1.0
+- uses: xuyuanbao666/GitInk@v2.2.0
   with:
     user: ${{ github.repository_owner }}
     style: ink
@@ -57,7 +58,7 @@
     output: gitink.svg
 ```
 
-将 `style: ink` 改为 `style: mineral` 即可切换到青绿设色。SVG 内嵌完整底图，使用 CSS 驱动波光与花雪。需要静态图时，可通过命令行直接输出 PNG。
+在 `with` 下添加 `month: '7'` 并去掉 `season`，即可按七月的记录和季节作画。将 `style: ink` 改为 `style: mineral` 即可切换到青绿设色。SVG 内嵌完整底图，使用 CSS 驱动波光与花雪。需要静态图时，可通过命令行直接输出 PNG。
 
 ## 飞行操作
 
@@ -94,6 +95,7 @@ npm run dev
 npm run paint -- --user octocat --season winter --hour 22 --output gitink.svg
 npm run paint -- --demo --style mineral --width 3840 --height 2160 --output landscape.png
 npm run paint -- --json calendar.json --output my-year.png
+npm run paint -- --demo --month 7 --output july.png
 ```
 
 | 命令 | 作用 |
@@ -105,9 +107,9 @@ npm run paint -- --json calendar.json --output my-year.png
 
 ## 数据说明
 
-- 一周从周一开始，首尾截断到所选年份与统计截止日。每个活跃周生成一座主峰，基础高度与周贡献总数的平方根成正比。远近透视和前后遮挡会改变视觉高度，准确数字可点击查看。
+- 一周从周一开始，首尾截断到所选年或月的日期范围与统计截止日。每个活跃周生成一座主峰，基础高度与周贡献总数的平方根成正比。远近透视和前后遮挡会改变视觉高度，准确数字可点击查看。
 - 连续活跃影响瀑布，长时间空白会加重山雾。仓库、星标和公开发布决定村舍、星光和灯火，画面设置了数量上限。切换年份只改变贡献日历，仓库信息取自查询时刻。
-- 首页内置作者公开日历快照。零贡献年份保留自然风景，不显示可计数的活跃峰。查询失败时会提示，只有同账号、同年份的数据可作为缓存。
+- 首页内置作者公开日历快照。没有贡献的时段保留自然风景，不显示可计数的活跃峰。查询失败时会提示，只有同账号、同年份的数据可作为缓存。
 - 网页查询时会将用户名和年份发给 [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api)，另从 GitHub 获取公开仓库资料。导入文件只在本机解析。命令行直接读取 GitHub 公开日历。详见[数据来源与限制](docs/data.md)。
 - 画卷和御剑飞行均使用 Canvas 2D，影片导出需要 MediaRecorder。手机上可在菜单中开启轻量渲染或减少动态效果。离线版包含示例、绘图与完整飞行功能，新账号查询需要联网。
 

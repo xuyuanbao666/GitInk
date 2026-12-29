@@ -2,8 +2,8 @@ export const seasons = ['spring', 'summer', 'autumn', 'winter']
 export const hours = ['dawn', 'day', 'dusk', 'night']
 export const by = (id) => document.getElementById(id)
 const dict = {
-  home: ['回到示例画卷', 'Open the example'],
-  draw: ['绘制我的山河', 'Paint my landscape'],
+  home: ['回到年度总结', 'Return to year in review'],
+  draw: ['选择账号与年份', 'Choose account and year'],
   paint: ['生成', 'Paint'],
   sound: ['山间环境声', 'River and wind'],
   full: ['全屏', 'Fullscreen'],
@@ -36,7 +36,7 @@ const dict = {
   pin: ['查看这一周', 'Explore this week'],
   back: ['返回', 'Back'],
   cancel: ['取消', 'Cancel'],
-  story: ['贡献足迹', 'Year in ink'],
+  story: ['贡献日历', 'Contribution calendar'],
   captured: ['已拍摄', 'Photo captured'],
   manual: ['手动飞行', 'Free flight'],
   automatic: ['自动巡航', 'Cruise'],
@@ -70,8 +70,8 @@ const dict = {
     '读取 GitInk JSON 或 GitHub 贡献日历 HTML',
     'Open a GitInk JSON file or a GitHub calendar HTML file',
   ],
-  saveData: ['保存数据快照', 'Save a data snapshot'],
-  saveTip: ['在本地保留这幅画的数据', 'Keep a local copy of this landscape’s data'],
+  saveData: ['保存全年数据', 'Save year data'],
+  saveTip: ['包含已记录的所有月份', 'Includes every recorded month'],
   reset: ['打开示例画卷', 'Show example landscape'],
   reenter: ['换一个 GitHub 用户', 'Paint a GitHub profile'],
   privacy: [
@@ -87,13 +87,15 @@ const dict = {
     '暂时无法更新，已使用同一用户和年份的快照。',
     'Unable to update. Showing a saved copy of this calendar.',
   ],
-  empty: [
-    '这一年没有记录到贡献，留一片静谧山水。',
-    'No contributions were recorded this year. Enjoy the quiet valley.',
-  ],
+  empty: ['这段时间没有贡献记录。', 'No contributions were recorded in this period.'],
   renderError: ['绘制失败，请打开轻量渲染再试。', 'Rendering failed. Try low power mode.'],
   soundError: ['浏览器无法开启声音。', 'Audio is unavailable.'],
   INVALID_LOGIN: ['请输入有效的 GitHub 用户名', 'Enter a valid GitHub username.'],
+  INVALID_MONTH: ['请选择 1 至 12 月。', 'Select a month from 1 to 12.'],
+  FUTURE_MONTH: [
+    '该月超出统计范围，已显示年度总结。',
+    'That month is outside the calendar. Showing the year instead.',
+  ],
   INVALID_YEAR: ['请选择有效年份', 'Choose a valid year.'],
   NOT_FOUND: ['找不到这个 GitHub 用户', 'This GitHub user was not found.'],
   NO_DATA: ['没有可用的日历数据', 'Calendar data unavailable.'],

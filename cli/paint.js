@@ -9,6 +9,7 @@ import { demoProfile, parseProfile } from '../src/data/index.js'
 import { fetchProfile } from '../src/data/node.js'
 import { validLogin, validYear } from '../src/data/profile.js'
 import { createWorld } from '../src/world.js'
+import { monthNumber, seasonForMonth, periodKey } from '../src/period.js'
 import { paintBase } from '../src/art/landscape.js'
 import { animate, inscription } from '../src/art/motion.js'
 import { cardSvg } from '../src/art/card.js'
@@ -17,7 +18,7 @@ const help = [
   'GitInk • 码上山河',
   '',
   '  npm run paint -- --user octocat --year 2024 --output gitink.svg',
-  '  npm run paint -- --demo --style mineral --season winter --hour 20 --output winter.png',
+  '  npm run paint -- --demo --month 7 --output july.png',
   '  npm run paint -- --json profile.json --width 3840 --height 2160 --output wall.png',
   '',
   '  -u, --user LOGIN     Public GitHub login, or a fallback name for a local file',
@@ -27,7 +28,8 @@ const help = [
   '      --save-json FILE Save a reusable .json snapshot with the image',
   '  -o, --output FILE    Animated .svg or still .png (default gitink.svg)',
   '      --style NAME     ink or mineral (default ink)',
-  '      --season NAME    spring, summer, autumn or winter (default spring)',
+  '      --month M        Month 1–12. Omit for the whole year',
+  '      --season NAME    spring, summer, autumn or winter (auto for month, else spring)',
   '      --hour NUMBER    Local scene hour, 0 through 24 (default 16.8)',
   '      --width PX       Image width, 320 through 4096 (default 1600)',
   '      --height PX      Image height, 128 through 4096 (default 40% of width)',
@@ -57,12 +59,18 @@ function dimensions(args) {
   }
   const style = args.style ?? 'ink'
   if (!['ink', 'mineral'].includes(style)) throw new Error('Choose ink or mineral for --style.')
-  const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(args.season ?? 'spring')
+  const month = monthNumber(args.month)
+  const season =
+    args.season === undefined
+      ? month
+        ? seasonForMonth(month)
+        : 0
+      : ['spring', 'summer', 'autumn', 'winter'].indexOf(args.season)
   if (season < 0) throw new Error('Choose spring, summer, autumn or winter for --season.')
   const h = args.hour ?? '16.8'
   if (!/^\d{1,2}(?:\.\d+)?$/.test(h) || Number(h) > 24)
     throw new Error('Choose an hour between 0 and 24.')
-  return { width, height, settings: { style, season, hour: Number(h) } }
+  return { width, height, settings: { style, season, hour: Number(h) }, month }
 }
 
 async function readProfile(args) {
@@ -102,7 +110,7 @@ async function paint(profile, opts, extension) {
   }
 
   const { width, height, settings } = opts
-  const world = createWorld(profile)
+  const world = createWorld(profile, opts.month)
   const base = createCanvas(width, height)
   const geometry = paintBase(base, world, settings)
   const image = createCanvas(width, height)
@@ -159,6 +167,7 @@ async function main() {
       help: { type: 'boolean', short: 'h' },
       user: { type: 'string', short: 'u' },
       year: { type: 'string', short: 'y' },
+      month: { type: 'string' },
       demo: { type: 'boolean' },
       json: { type: 'string' },
       'save-json': { type: 'string' },
@@ -190,7 +199,10 @@ async function main() {
   const data = await paint(profile, opts, extension)
   await publish(output, data)
   if (save) await publish(resolve(save), JSON.stringify(profile, null, 2) + '\n')
-  const { login, year, total, source, warnings } = profile
+  const { login, source, warnings } = profile
+  const scoped = createWorld(profile, opts.month)
+  const year = periodKey(scoped),
+    total = scoped.total
   console.log('GitInk • @' + login + ' • ' + year + ' • ' + total + ' contributions • ' + source)
   if (warnings.length) console.warn('Optional metadata • ' + warnings.join(', '))
   console.log('Wrote ' + JSON.stringify(args.output) + ' (' + opts.width + ' × ' + opts.height + ')')

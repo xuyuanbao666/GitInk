@@ -1,5 +1,6 @@
 import { clamp, random, calendarSeal } from '../world.js'
 import { brushes } from './brush.js'
+import { periodKey } from '../period.js'
 import { drawJunk } from '../scroll/lake-life.js'
 import { palette, mix } from './palette.js'
 
@@ -403,7 +404,11 @@ export function inscription(ctx, w, h, world, settings, { title = true, signatur
   if (signature) {
     const fs = Math.min(w * 0.034, h * 0.054),
       name = '@' + world.login,
-      num = world.year + '   /   ' + world.total.toLocaleString('en-US') + ' contributions'
+      num =
+        periodKey(world) +
+        '   /   ' +
+        world.total.toLocaleString('en-US') +
+        (world.total === 1 ? ' contribution' : ' contributions')
     const fade = ctx.createLinearGradient(0, h * 0.78, 0, h)
     fade.addColorStop(0, p.inkWash ? '#12161900' : '#09202a00')
     fade.addColorStop(1, p.inkWash ? '#111819df' : '#061920dd')
