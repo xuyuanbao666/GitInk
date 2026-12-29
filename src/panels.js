@@ -72,7 +72,7 @@ export function panels(app) {
       row('story', 'calendar', '@' + safe(app.profile.login) + ' · ' + app.profile.year) +
         row('reenter', 'search') +
         row('guide', 'help') +
-        (location.protocol === 'file:'
+        (import.meta.env.GITINK_PORTABLE || location.protocol === 'file:'
           ? ''
           : '<a class="row" href="./film.html?lang=' +
             language() +

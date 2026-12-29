@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const bundle = await build({
   configFile: false,
+  define: { 'import.meta.env.GITINK_PORTABLE': 'true' },
   base: './',
   build: {
     target: 'es2022',
