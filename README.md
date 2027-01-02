@@ -1,14 +1,27 @@
-<div align="center">
+<h1 align="center">GitInk · 码上山河</h1>
 
-# GitInk · 码上山河
+<p align="center">One peak for each active week. Turn your GitHub calendar into a Chinese ink landscape.</p>
 
-**Your GitHub year, month by month, painted in Chinese ink.**
+<p align="center">
+  <a href="https://xuyuanbao666.github.io/GitInk/?lang=en">Paint my year</a> &nbsp;·&nbsp; <a href="https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;lang=en&amp;fly=2">Fly to July</a> &nbsp;·&nbsp; <a href="https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html">Offline HTML</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[**Create my recap ↗**](https://xuyuanbao666.github.io/GitInk/?lang=en)　·　[My July](https://xuyuanbao666.github.io/GitInk/?month=7&lang=en)　·　[Sword flight](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=en)　·　[Offline edition](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="https://xuyuanbao666.github.io/GitInk/?lang=en"><img src="docs/media/recap-en.jpg" width="100%" alt="GitInk opens with a blank username field and a year selector."></a>
+</p>
 
-<a href="https://xuyuanbao666.github.io/GitInk/?lang=en"><img src="docs/media/recap-en.jpg" alt="An ink landscape above a blank GitHub username field and year selector" width="900"></a>
+## Follow one real calendar
 
-</div>
+In [my 2026 calendar](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=en), 467 public contributions fall into seven active weeks. The week of July 6–12 accounts for **188 contributions**. [Fly to the second peak](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=en&fly=2) to check that week, then move to the next peak and compare the dates.
+
+| Try it | What to look for |
+| --- | --- |
+| [Explore the full scroll](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=en&view=painting) | Select a peak to see its week and contribution count |
+| [Open July](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=en&month=7) | Compare a single month with the full year |
+| [Visit at night](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=en&view=painting&hour=21) | Compare the night palette with the same terrain by day |
+| [See the profile example](https://github.com/xuyuanbao666/xuyuanbao666) | The embedded SVG follows the GitHub theme |
+
+[Release files](https://github.com/xuyuanbao666/GitInk/releases/tag/v2.4.0) · [How the data is read](docs/data.md) · [Profile workflow](docs/action.md) · [MIT](LICENSE)
 
 ## Your year at a glance
 
@@ -38,21 +51,21 @@ The same account, date range and daily record reproduce the same terrain. The us
 
 Open **Painting** to visit the peaks. Each active week raises a mountain. Select a peak for the week's contribution count, drag a trail of ink over the river or choose **Sword flight** to cruise through the scroll. **Recap** returns to the same month.
 
-<a href="https://xuyuanbao666.github.io/GitInk/?fly=1&amp;lang=en"><img src="docs/media/passage.webp" alt="A sword rider glides over a river and through ink mountains in four seasons" width="840"></a>
+<a href="https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;fly=1&amp;lang=en"><img src="docs/media/passage.webp" alt="A sword rider glides over a river and through ink mountains in four seasons" width="840"></a>
 
-[View the handscroll](https://xuyuanbao666.github.io/GitInk/?view=scroll&lang=en)　·　[Try mineral colors](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=en)　·　[Watch the 24-second film](https://xuyuanbao666.github.io/GitInk/film.html?lang=en)
+[View the handscroll](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&view=scroll&lang=en)　·　[Try mineral colors](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&view=painting&style=mineral&lang=en)　·　[Watch the 24-second film](https://xuyuanbao666.github.io/GitInk/film.html?lang=en)
 
 The painting's **Share** menu includes a 4K wallpaper, a phone poster, an animated profile SVG and a 16-second film. Ten ink studies supply brush textures. Active weeks determine the position, depth and scale of mountains.
 
-| [Spring · blossoms](https://xuyuanbao666.github.io/GitInk/?season=spring&hour=16.8&lang=en) | [Summer · river](https://xuyuanbao666.github.io/GitInk/?season=summer&hour=11&lang=en) |
+| [Spring · blossoms](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=spring&hour=16.8&lang=en) | [Summer · river](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=summer&hour=11&lang=en) |
 | --- | --- |
 | ![Spring](docs/media/spring.jpg) | ![Summer](docs/media/summer.jpg) |
-| [Autumn · dawn](https://xuyuanbao666.github.io/GitInk/?season=autumn&hour=6.3&lang=en) | [Winter · lanterns](https://xuyuanbao666.github.io/GitInk/?season=winter&hour=22&lang=en) |
+| [Autumn · dawn](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=autumn&hour=6.3&lang=en) | [Winter · lanterns](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=winter&hour=22&lang=en) |
 | ![Autumn](docs/media/maple.jpg) | ![Winter](docs/media/moon.jpg) |
 
 ## Fly the scroll
 
-| [First active week · `fly=1`](https://xuyuanbao666.github.io/GitInk/?fly=1&season=winter&hour=22&lang=en) | [Second active week · `fly=2`](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=en) |
+| [First active week · `fly=1`](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&fly=1&season=winter&hour=22&lang=en) | [Second active week · `fly=2`](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&fly=2&season=summer&hour=10&lang=en) |
 | --- | --- |
 | ![A sword rider gliding over the river](docs/media/valley.jpg) | ![A mountaintop temple above the mist](docs/media/summit.jpg) |
 

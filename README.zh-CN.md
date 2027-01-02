@@ -1,14 +1,27 @@
-<div align="center">
+<h1 align="center">码上山河 · GitInk</h1>
 
-# 码上山河 · GitInk
+<p align="center">每个活跃周都是一座山。用你的 GitHub 贡献日历，画一幅可以御剑穿行的水墨长卷。</p>
 
-**把一年的 GitHub 贡献，画成一幅水墨山河。**
+<p align="center">
+  <a href="https://xuyuanbao666.github.io/GitInk/?lang=zh">生成我的年报</a> &nbsp;·&nbsp; <a href="https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;lang=zh&amp;fly=2">御剑到七月</a> &nbsp;·&nbsp; <a href="https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html">离线单文件</a> &nbsp;·&nbsp; <a href="README.md">English</a>
+</p>
 
-[**生成我的年报 ↗**](https://xuyuanbao666.github.io/GitInk/?lang=zh)　·　[我的七月](https://xuyuanbao666.github.io/GitInk/?month=7&lang=zh)　·　[御剑入画](https://xuyuanbao666.github.io/GitInk/?fly=1&lang=zh)　·　[下载离线版](https://github.com/xuyuanbao666/GitInk/releases/latest/download/GitInk.html)　·　[English](README.md)
+<p align="center">
+  <a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/recap-zh.jpg" width="100%" alt="在 GitInk 输入 GitHub 用户名，选择年份，生成自己的山水。"></a>
+</p>
 
-<a href="https://xuyuanbao666.github.io/GitInk/?lang=zh"><img src="docs/media/recap-zh.jpg" alt="水墨山河下方可填写 GitHub 用户名并选择年份" width="900"></a>
+## 跟着一份真实日历读画
 
-</div>
+[我的 2026 年](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=zh)有 467 次公开贡献，分布在 7 个活跃周。7 月 6 日至 12 日这一周贡献了 **188 次**。可以直接[飞到第二峰](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=zh&fly=2)，核对日期与次数，再飞到下一座山，看两次活跃之间隔了多久。
+
+| 试一试 | 看哪里 |
+| --- | --- |
+| [打开全年画卷](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=zh&view=painting) | 点一座山，查看这一周的时间与贡献数 |
+| [单看七月](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=zh&month=7) | 把这一月的主峰与全年画卷对照 |
+| [切到月夜](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&lang=zh&view=painting&hour=21) | 在同一片山水里观察天色和灯火变化 |
+| [看 GitHub 个人主页](https://github.com/xuyuanbao666/xuyuanbao666) | 题字和水墨图随 GitHub 明暗主题切换 |
+
+[发布文件](https://github.com/xuyuanbao666/GitInk/releases/tag/v2.4.0) · [数据说明](docs/data.md) · [主页工作流](docs/action.md) · [MIT 许可](LICENSE)
 
 ## 回望一年，也看一月
 
@@ -38,21 +51,21 @@
 
 点 **画卷**，每个活跃周都是一座山峰。点山可查当周贡献，在江上划过指尖，墨随水动。点 **御剑飞行**，让飞剑沿江巡航，或自行操控。点 **总结** 回到原来的月份。
 
-<a href="https://xuyuanbao666.github.io/GitInk/?fly=1&amp;lang=zh"><img src="docs/media/passage.webp" alt="御剑穿行于四季水墨山水中，点击起飞" width="840"></a>
+<a href="https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;fly=1&amp;lang=zh"><img src="docs/media/passage.webp" alt="御剑穿行于四季水墨山水中，点击起飞" width="840"></a>
 
-[赏画](https://xuyuanbao666.github.io/GitInk/?view=scroll&lang=zh)　·　[夏日云桥](https://xuyuanbao666.github.io/GitInk/?fly=2&season=summer&hour=10&lang=zh)　·　[青绿设色](https://xuyuanbao666.github.io/GitInk/?style=mineral&lang=zh)　·　[观看 24 秒有声短片](https://xuyuanbao666.github.io/GitInk/film.html?lang=zh)
+[赏画](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&view=scroll&lang=zh)　·　[夏日云桥](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&fly=2&season=summer&hour=10&lang=zh)　·　[青绿设色](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&view=painting&style=mineral&lang=zh)　·　[观看 24 秒有声短片](https://xuyuanbao666.github.io/GitInk/film.html?lang=zh)
 
 画卷的分享面板还可保存 4K 壁纸、手机海报、主页动图或时段短片。公开日历生成的海报支持扫码御剑。在线链接会重新查询当前公开数据，想保留某一刻的记录，请保存总结图或全年数据文件。
 
-| [春 · 江上飞花](https://xuyuanbao666.github.io/GitInk/?season=spring&amp;hour=16.8&amp;lang=zh) | [夏 · 碧水青峰](https://xuyuanbao666.github.io/GitInk/?season=summer&amp;hour=11&amp;lang=zh) |
+| [春 · 江上飞花](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=spring&amp;hour=16.8&amp;lang=zh) | [夏 · 碧水青峰](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=summer&amp;hour=11&amp;lang=zh) |
 | --- | --- |
 | ![春日画卷](docs/media/spring.jpg) | ![夏日画卷](docs/media/summer.jpg) |
-| [秋 · 霜林初晓](https://xuyuanbao666.github.io/GitInk/?season=autumn&amp;hour=6.3&amp;lang=zh) | [冬 · 雪夜千灯](https://xuyuanbao666.github.io/GitInk/?season=winter&amp;hour=22&amp;lang=zh) |
+| [秋 · 霜林初晓](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=autumn&amp;hour=6.3&amp;lang=zh) | [冬 · 雪夜千灯](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&amp;year=2026&amp;view=painting&amp;season=winter&amp;hour=22&amp;lang=zh) |
 | ![秋日画卷](docs/media/maple.jpg) | ![冬夜画卷](docs/media/moon.jpg) |
 
 ## 邀请朋友入画
 
-在画卷的分享面板选择「御剑链接」，把自己的航线发给朋友，也可以邀他们[沿着冬夜河道御剑](https://xuyuanbao666.github.io/GitInk/?fly=1&season=winter&hour=22&lang=zh)。链接里的 `fly` 取值为 1 到 54，按活跃周的顺序选峰。`fly=1` 从第一峰出发，`fly=2` 从第二峰出发，超过已有峰数时从最后一峰起飞。
+在画卷的分享面板选择「御剑链接」，把自己的航线发给朋友，也可以邀他们[沿着冬夜河道御剑](https://xuyuanbao666.github.io/GitInk/?user=xuyuanbao666&year=2026&fly=1&season=winter&hour=22&lang=zh)。链接里的 `fly` 取值为 1 到 54，按活跃周的顺序选峰。`fly=1` 从第一峰出发，`fly=2` 从第二峰出发，超过已有峰数时从最后一峰起飞。
 
 ## 把山河挂到个人主页
 
